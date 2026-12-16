@@ -1,0 +1,221 @@
+Menú Alba 0.1.0 · 13 de diciembre de 2026
+Extractos de la compilación y de los registros de la máquina de prueba.
+Se acortaron las rutas del directorio de trabajo. No se incluyen los registros completos de otros módulos.
+El aviso de xfconfd al terminar la prueba corresponde al cierre del bus privado.
+
+=== Meson y GCC · release ===
+Version: 1.7.0
+C compiler for the host machine: cc (gcc 14.2.0 "cc (Debian 14.2.0-19) 14.2.0")
+Run-time dependency gtk+-3.0 found: YES 3.24.49
+Run-time dependency libxfce4panel-2.0 found: YES 4.20.4
+Run-time dependency garcon-1 found: YES 4.20.0
+Run-time dependency libxfconf-0 found: YES 4.20.0
+Run-time dependency gio-unix-2.0 found: YES 2.84.4
+Run-time dependency gtk-layer-shell-0 found: YES 0.9.0
+    buildtype: release
+    werror   : true
+[10/10] Linking target libalbamenu.so
+1/1 core OK              0.09s
+Fail:               0   
+Installing libalbamenu.so to testvm/stage/usr/lib/x86_64-linux-gnu/xfce4/panel/plugins
+Installing po/es/LC_MESSAGES/xfce4-albamenu-plugin.mo to testvm/stage/usr/share/locale/es/LC_MESSAGES
+Installing xfce4-albamenu-plugin/data/albamenu.desktop to testvm/stage/usr/share/xfce4/panel/plugins
+
+=== Compilación sin la dependencia opcional ===
+Run-time dependency gtk-layer-shell-0 found: NO (tried pkgconfig and cmake)
+[10/10] Linking target libalbamenu.so
+1/1 core OK              0.03s
+Fail:               0
+
+=== Pruebas GLib ===
+TAP version 14
+# random seed: R02S1fd013296dff9e6235eab369ab11d2d4
+1..4
+# Start of alba tests
+ok 1 /alba/normalization
+ok 2 /alba/ranking
+ok 3 /alba/history
+# GLib-GIO-DEBUG: _g_io_module_get_default: Found default implementation local (GLocalVfs) for ?gio-vfs?
+ok 4 /alba/garcon
+# End of alba tests
+
+=== Núcleo con sanitizadores en la máquina virtual · código de salida al final ===
+TAP version 14
+# random seed: R02Sd198f1d05ac5764dc35e37a9828f87b6
+1..4
+# Start of alba tests
+ok 1 /alba/normalization
+ok 2 /alba/ranking
+ok 3 /alba/history
+# GLib-GIO-DEBUG: _g_io_module_get_default: Found default implementation local (GLocalVfs) for ?gio-vfs?
+ok 4 /alba/garcon
+# End of alba tests
+0
+
+=== Panel X11 · módulo externo ===
+xfce4-panel(main): version 4.20.4 on gtk+ 3.24.49 (3.24.49), glib 2.84.4 (2.84.0)
+(xfce4-panel:6029): xfce4-panel-WARNING **: 14:18:03.773: Failed to connect to session manager: No ha podido conectar con el gestor de sesiones: SESSION_MANAGER environment variable not defined
+xfce4-panel(module): new module albamenu, filename=/usr/lib/x86_64-linux-gnu/xfce4/panel/plugins/libalbamenu.so, internal=false
+xfce4-panel(display-layout): 0x55babb369780: display=:91{comp=true}, screen-0[0x55babb2e3ce0]=[1280,800] (screen=[0,0;1280,800])
+xfce4-panel(module): new item (type=external-wrapper, name=albamenu, id=1)
+xfce4-panel(external): albamenu-1: child spawned; pid=6068, argc=7
+xfce4-panel(clock): logind not running
+xfce4-panel(external): albamenu-1: child is embedded; 7 properties in queue
+
+=== Lanzamiento de Mousepad en X11 ===
++ xdotool type --delay 120 mousepad
++ xdotool key Return
++ grep mousepad
+ 2655 ?        00:00:10 mousepad
++ xfconf-query -c xfce4-panel -p /plugins/plugin-1/recent
+org.xfce.mousepad.desktop
++ grep -i mousepad
+
+=== Xfconf tras guardar las preferencias ===
+/plugins/plugin-1                albamenu
+/plugins/plugin-1/compact        true
+/plugins/plugin-1/descriptions   false
+/plugins/plugin-1/height         570
+/plugins/plugin-1/icon           view-app-grid-symbolic
+/plugins/plugin-1/label          
+/plugins/plugin-1/remember       true
+/plugins/plugin-1/start          0
+/plugins/plugin-1/tile-size      40
+/plugins/plugin-1/width          680
+
+=== Anclaje y tamaño · X11 ===
++ xfconf-query -c xfce4-panel -p /panels/panel-1/position -s 'p=6;x=0;y=0'
++ xfconf-query -c xfce4-panel -p /panels/panel-1/size -s 48
++ xfconf-query -c xfce4-panel -p /plugins/plugin-1/label -s Alba
++ xfconf-query -c xfce4-panel -p /plugins/plugin-1/width -s 495
++ xfconf-query -c xfce4-panel -p /plugins/plugin-1/height -s 451
++ xfconf-query -c xfce4-panel -p /plugins/plugin-1/start -s 1
+        0x800007 "Menú Alba": ("wrapper-2.0" "Wrapper-2.0")  495x451+0+0  +0+49
+
+=== Estrella de Accesibilidad · X11 ===
++ xdotool mousemove 470 179 sleep .6 click 1
++ xfconf-query -c xfce4-panel -p /plugins/plugin-1/favorites
+xfce4-accessibility-settings.desktop
+
+=== Visibilidad en 12 ciclos de X11 ===
+id 0x800007
+  Map State: IsViewable
+  Map State: IsUnMapped
+  Map State: IsViewable
+  Map State: IsUnMapped
+  Map State: IsViewable
+  Map State: IsUnMapped
+  Map State: IsViewable
+  Map State: IsUnMapped
+  Map State: IsViewable
+  Map State: IsUnMapped
+  Map State: IsViewable
+  Map State: IsUnMapped
+  Map State: IsViewable
+  Map State: IsUnMapped
+  Map State: IsViewable
+  Map State: IsUnMapped
+  Map State: IsViewable
+  Map State: IsUnMapped
+  Map State: IsViewable
+  Map State: IsUnMapped
+  Map State: IsViewable
+  Map State: IsUnMapped
+  Map State: IsViewable
+  Map State: IsUnMapped
+
+=== Prueba X11 con módulo instalado en la máquina virtual ===
+dbus-daemon[7806]: [session uid=1000 pid=7806 pidfd=5] Activating service name='org.xfce.Xfconf' requested by ':1.0' (uid=1000 pid=7810 comm="xfwm4 --compositor=off")
+dbus-daemon[7806]: [session uid=1000 pid=7806 pidfd=5] Successfully activated service 'org.xfce.Xfconf'
+alba-integration.desktop
+PASS Garcon + Ctrl+D
+alba-integration.desktop
+PASS Launch + history
+PASS Privacy
+PASS No launch after removal
+
+(xfconfd:7826): xfconfd-WARNING **: 14:25:58.468: Name org.xfce.Xfconf lost on the message dbus, exiting.
+status=0
+
+=== Prueba X11 con módulo release desde la carpeta temporal ===
+dbus-daemon[8783]: [session uid=1000 pid=8783 pidfd=5] Activating service name='org.xfce.Xfconf' requested by ':1.0' (uid=1000 pid=8785 comm="xfwm4 --compositor=off")
+dbus-daemon[8783]: [session uid=1000 pid=8783 pidfd=5] Successfully activated service 'org.xfce.Xfconf'
+7f9ab0f7a000-7f9ab0f81000 r--p 00000000 00:1a 1401451                    /lab/stage/usr/lib/x86_64-linux-gnu/xfce4/panel/plugins/libalbamenu.so
+alba-integration.desktop
+PASS Garcon + Ctrl+D
+alba-integration.desktop
+PASS Launch + history
+PASS Privacy
+PASS No launch after removal
+
+(xfconfd:8796): xfconfd-WARNING **: 14:28:15.617: Name org.xfce.Xfconf lost on the message dbus, exiting.
+status=0
+
+=== Panel Wayland · módulo externo ===
+xfce4-panel(main): version 4.20.4 on gtk+ 3.24.49 (3.24.49), glib 2.84.4 (2.84.0)
+xfce4-panel(module): new module albamenu, filename=/usr/lib/x86_64-linux-gnu/xfce4/panel/plugins/libalbamenu.so, internal=false
+** Message: 14:17:44.040: Your compositor does not support the ext_workspace_manager_v1 protocol
+xfce4-panel(display-layout): 0x559d32626910: display=wayland-1{comp=false}, screen-0[0x559d32563b00]=[1280,800] (Unknown=[0,0;1280,800])
+xfce4-panel(module): new item (type=external-wrapper, name=albamenu, id=1)
+xfce4-panel(external): albamenu-1: child spawned; pid=5919, argc=7
+xfce4-panel(clock): logind not running
+** Message: 14:17:49.429: Your compositor does not support the ext_workspace_manager_v1 protocol
+xfce4-panel(external): albamenu-1: child is embedded; 11 properties in queue
+
+=== Búsqueda y apertura en Wayland ===
++ bash /lab/wclick 18 780
++ bash /lab/take way-home
++ bash /lab/wclick 932 421
++ bash /lab/take way-out
++ xfce4-panel --plugin-event=albamenu:popup
++ wtype -s 500 -d 120 galculator -s 500
++ bash /lab/take way-search
++ wtype -s 400 -k Return -s 400
+              "app_id": "galculator",
++ bash /lab/take way-launch
+
+=== Historial y ventana de Galculator ===
++ xfconf-query -c xfce4-panel -p /plugins/plugin-1/recent
+galculator.desktop
++ grep galculator
+ 3725 ?        00:00:05 galculator
++ grep -i galculator
+              "app_id": "galculator",
+
+=== Edición de favoritas en Wayland ===
++ xfconf-query -c xfce4-panel -p /plugins/plugin-1/favorites
+El valor es un vector con 10 elementos:
+xfce4-terminal.desktop
+thunar.desktop
+org.xfce.mousepad.desktop
+xfce-settings-manager.desktop
+firefox.desktop
+org.mozilla.firefox.desktop
+org.xfce.ristretto.desktop
+galculator.desktop
+xarchiver.desktop
+xfce4-taskmanager.desktop
++ xfconf-query -c xfce4-panel -p /plugins/plugin-1/favorites
+El valor es un vector con 9 elementos:
+xfce4-terminal.desktop
+thunar.desktop
+xfce-settings-manager.desktop
+firefox.desktop
+org.mozilla.firefox.desktop
+org.xfce.ristretto.desktop
+galculator.desktop
+xarchiver.desktop
+xfce4-taskmanager.desktop
++ bash /lab/take order
+
+=== Memoria de los dos procesos y contadores de CPU · rest1 y rest2 separados 15 s ===
+rest1 pid=5919 GDK_BACKEND=wayland Rss:39568 KiB Pss:13678 KiB Private_Clean:0 KiB Private_Dirty:8820 KiB ticks=3287
+rest1 pid=6068 GDK_BACKEND=x11 Rss:38760 KiB Pss:12197 KiB Private_Clean:0 KiB Private_Dirty:7080 KiB ticks=4003
+rest2 pid=5919 GDK_BACKEND=wayland Rss:39568 KiB Pss:13679 KiB Private_Clean:0 KiB Private_Dirty:8820 KiB ticks=3287
+rest2 pid=6068 GDK_BACKEND=x11 Rss:38760 KiB Pss:12198 KiB Private_Clean:0 KiB Private_Dirty:7080 KiB ticks=4004
+open pid=5919 GDK_BACKEND=wayland Rss:45084 KiB Pss:17125 KiB Private_Clean:0 KiB Private_Dirty:10192 KiB ticks=3344
+open pid=6068 GDK_BACKEND=x11 Rss:38760 KiB Pss:12200 KiB Private_Clean:0 KiB Private_Dirty:7080 KiB ticks=4004
+closed pid=5919 GDK_BACKEND=wayland Rss:39568 KiB Pss:13681 KiB Private_Clean:0 KiB Private_Dirty:8820 KiB ticks=3351
+closed pid=6068 GDK_BACKEND=x11 Rss:38760 KiB Pss:12201 KiB Private_Clean:0 KiB Private_Dirty:7080 KiB ticks=4004
+
+Las muestras open y closed corresponden a abrir y volver a cerrar el menú de Wayland. El menú de X11 permaneció oculto.

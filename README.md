@@ -1,0 +1,218 @@
+# Menú Alba 0.1.0
+
+Lanzador de aplicaciones para el panel de Xfce 4.20. Está escrito en C11 con GTK 3, Garcon, Xfconf, GIO y libxfce4panel. Incluye traducción al español e interfaz de reserva en inglés. Licencia GPL-2.0-or-later.
+
+[Pruebas, límites y galería de 16 capturas](docs/PRUEBAS.md) · [Registro de ejecución](docs/evidencia.txt)
+
+![Inicio con el tema GTK claro](docs/capturas/01-inicio-x11.png)
+
+## Compilar en CachyOS o Arch Linux
+
+Desde la carpeta donde descargaste el paquete, ejecutá estos comandos. Son compatibles con Fish y Bash.
+
+```sh
+tar -xzf xfce4-albamenu-plugin-0.1.0.tar.gz
+cd xfce4-albamenu-plugin-0.1.0
+sudo pacman -S --needed base-devel meson ninja pkgconf gettext gtk3 glib2 garcon xfconf xfce4-panel exo gtk-layer-shell
+meson setup build --prefix=/usr --libdir=lib --buildtype=release
+meson compile -C build
+meson test -C build --print-errorlogs
+```
+
+Para revisar los archivos o probar el módulo sin instalarlo en el sistema, generá una instalación temporal.
+
+```sh
+meson install -C build --destdir "$PWD/stage"
+```
+
+### Instalación opcional con pacman
+
+Desde la raíz del proyecto y como usuario normal, compilá el paquete local. El PKGBUILD toma el código de la carpeta superior y necesita que mantengas la estructura del archivo descargado.
+
+```sh
+cd packaging
+makepkg -s
+```
+
+Si querés instalarlo, ejecutá lo siguiente en esa misma carpeta.
+
+```sh
+sudo pacman -U ./xfce4-albamenu-plugin-0.1.0-1-x86_64.pkg.tar.zst
+```
+
+El nombre anterior corresponde al formato habitual de makepkg. Si usás otro formato de compresión, usá el nombre que produjo el comando. Para desinstalar, quitá primero Alba del panel y ejecutá `sudo pacman -R xfce4-albamenu-plugin`.
+
+## Compilar en Debian 13
+
+Una vez extraído el archivo, ejecutá estos comandos desde la raíz del proyecto.
+
+```sh
+sudo apt install build-essential pkg-config meson ninja-build gettext libgtk-3-dev libglib2.0-dev libgarcon-1-dev libxfconf-0-dev libxfce4panel-2.0-dev libxfce4ui-2-dev libexo-2-dev libgtk-layer-shell-dev xfce4-panel
+meson setup build --prefix=/usr --buildtype=release
+meson compile -C build
+meson test -C build --print-errorlogs
+```
+
+En Debian, Meson detecta el directorio multiarch. Si compilás en x86-64 y necesitás indicarlo, agregá `--libdir=lib/x86_64-linux-gnu` al comando de configuración.
+
+## Instalación manual opcional
+
+Elegí una sola modalidad de instalación. Si preferís instalar con Meson, después de compilar y probar ejecutá lo siguiente desde la raíz del proyecto.
+
+```sh
+sudo meson install -C build --no-rebuild
+```
+
+Conservá la carpeta de compilación para desinstalar con `sudo ninja -C build uninstall`. Si instalaste con pacman, desinstalá con pacman.
+
+## Agregarlo al panel
+
+1. Abrí el menú contextual del panel y elegí **Panel → Añadir nuevos elementos**.
+2. Buscá **Menú Alba** y agregalo junto a tu menú actual. Podés conservar los dos durante las pruebas.
+3. Si el panel sigue usando la lista anterior, volvé a abrir el selector. También podés cerrar sesión y volver a entrar cuando te convenga.
+4. En **Configuración → Teclado → Atajos de aplicación**, podés asignar el comando siguiente a la combinación que prefieras. Evitá usar el mismo atajo en dos menús.
+
+```sh
+xfce4-panel --plugin-event=albamenu:popup
+```
+
+Las pruebas incluidas usan un panel aislado. El proyecto no ejecuta ningún comando para reiniciar tu panel. Para actualizar un módulo que ya está cargado, quitá ese elemento y volvé a añadirlo cuando quieras cargar la versión nueva. Si querés conservar tus preferencias, cerrá sesión y volvé a entrar en lugar de quitar la instancia.
+
+## Uso
+
+| Acción | Control |
+| --- | --- |
+| Buscar por nombre, ejecutable, palabras clave o descripción | Escribí al abrir el menú |
+| Seleccionar un resultado desde el buscador | ↑ o ↓ |
+| Abrir la selección | Intro o un clic en la fila |
+| Agregar o quitar una favorita | Estrella de la lista, clic derecho en la cuadrícula de aplicaciones o Ctrl+D sobre la selección |
+| Ordenar o quitar favoritas | Inicio → Editar |
+| Volver al buscador | Ctrl+F o Ctrl+L |
+| Ir a Inicio, Todas o Recientes | Ctrl+1, Ctrl+2 o Ctrl+3 |
+| Limpiar la búsqueda y después cerrar | Esc |
+| Personalizar el lanzador | Preferencias de Alba o Propiedades del complemento en el panel |
+
+Alba toma los programas que Garcon considera visibles en Xfce. Reúne los submenús dentro de la categoría superior y elimina duplicados en la vista general. La búsqueda admite varias palabras en cualquier orden e ignora mayúsculas y tildes. El texto escrito se usa para buscar. Para iniciar aplicaciones se usa la entrada de escritorio mediante GIO.
+
+La primera vez se muestran las favoritas predeterminadas disponibles en el sistema. El nombre corto de algunas aplicaciones se usa en la cuadrícula. El texto completo aparece al pasar el puntero. Los accesos rápidos abren la carpeta personal, el gestor de configuración, el bloqueo de pantalla y el diálogo de sesión, según los comandos disponibles. La identificación del usuario proviene de la cuenta local.
+
+### Configuración y privacidad
+
+**Apariencia** permite partir de una distribución. Cada una ajusta tres valores normales. Podés modificarlos después. Una combinación distinta aparece como **Personalizada**.
+
+| Distribución | Sección inicial | Categorías | Vista de Todas y categorías |
+| --- | --- | --- | --- |
+| Híbrida, predeterminada | Inicio | Izquierda | Lista |
+| Clásica | Todas | Izquierda | Lista |
+| Moderna | Todas | Izquierda | Cuadrícula |
+| Minimalista | Todas | Ocultas | Lista |
+
+- **Apariencia → Perfil de rendimiento** afecta a todas las cuadrículas y a los accesos de Inicio de esta instancia. **Ligero** reutiliza celdas y es el valor inicial al crear una instancia o restablecer las preferencias. **Personalización avanzada** ofrece botones, iconos y textos con selectores CSS propios. Guardá y volvé a abrir el menú para cambiar de perfil. Consultá [THEMING.md](THEMING.md) para ver ejemplos.
+- Inicio combina favoritas en cuadrícula y un resumen de hasta tres recientes. Si no hay recientes, ofrece otras aplicaciones. **Ver todas** abre la lista completa correspondiente. Las búsquedas y Recientes siempre usan la lista. Las descripciones se aplican a las listas de resultados y el contador a su cabecera, también en la cuadrícula.
+- El buscador admite posición superior o inferior. Al abrir, escribí directamente. En la cuadrícula, ↓ selecciona el primer elemento y ↑ el último. Después usá las flechas e Intro. Escribir vuelve al buscador.
+- Las categorías pueden quedar a la izquierda, a la derecha u ocultas. En este último caso, el botón junto al buscador alterna entre Inicio y Todas. Los atajos de sección siguen disponibles.
+- El tamaño inicial es 680 × 570 píxeles lógicos, limitado por el monitor. Por debajo de 545 px de ancho, la barra lateral se compacta si los iconos están activados. Si desactivás los iconos, queda el texto. La separación regula la distancia de las cuadrículas, los accesos de Inicio y el relleno vertical de las filas.
+- **Comportamiento** permite abrir Inicio, Todas o Recientes y elegir orden manual o alfabético para las favoritas. Se ordena por el nombre completo traducido, aunque el título del mosaico sea más corto. El orden manual queda guardado. Para mover las favoritas volvé al modo manual y usá **Inicio → Editar**.
+- **Distribución de componentes** reúne el buscador, la identificación del usuario y las acciones de sesión. El esquema refleja los cambios al editar. Las posiciones y el orden se conservan al cambiar de distribución en Apariencia.
+- **Avanzado** exporta el formulario actual a un INI local, importa un perfil completo de Alba o restablece los valores iniciales. El archivo incluye el texto y el nombre o ruta del icono, además de las preferencias del historial. Excluye las imágenes, la lista de favoritas y los lanzamientos. Las rutas locales deben existir en el otro equipo. Revisá el límite y la activación del historial antes de guardar.
+- **Guardar** aplica los ajustes a la instancia sin reiniciar el panel. **Cancelar** descarta también una importación o un restablecimiento. El botón tiene vista previa en vivo. El borrado inmediato del historial es irreversible.
+
+### Distribución de componentes
+
+1. En **Propiedades → Distribución de componentes**, elegí **Arriba** o **Abajo** para el buscador. Siempre está disponible para escribir al abrir el menú.
+2. Para el avatar, el nombre y cada uno de los cinco botones, elegí una posición superior o inferior (izquierda, centro o derecha), un lado del buscador u **Oculto**. Lo que colocás junto al buscador se mueve con él.
+3. Usá las flechas para intercambiar un elemento con el vecino del mismo grupo. La tabla mantiene sus filas en orden fijo. El esquema muestra el orden visual y reserva el centro para las aplicaciones. Representa los componentes elegidos. El menú omite acciones que faltan en el sistema y respeta el bloqueo del panel.
+4. Pulsá **Guardar**. Si ocultaste el botón de preferencias, podés volver por el menú contextual del complemento en el panel. **Restablecer distribución de componentes** recupera solo estas posiciones, orden y visibilidad, incluido el buscador superior.
+
+Por ejemplo, para dejar el nombre arriba y los accesos junto a un buscador inferior, elegí **Superior central** para el nombre, **Superior izquierda** para el avatar y distribuí los botones entre **Izquierda del buscador** y **Derecha del buscador**. La barra inferior desaparece al quedar vacía.
+
+Los perfiles INI nuevos usan `version=2` e incluyen las posiciones y el orden. Alba lee los perfiles de la versión 1 del parche 0003 con la disposición tradicional, conserva su posición del buscador y sus opciones de visibilidad. Un perfil incompatible o con una distribución inválida se rechaza sin modificar el formulario. Antes de volver al parche 0003 conviene conservar una copia del perfil antiguo, ya que esa versión solo reconoce el formato 1.
+
+Los archivos INI se siguen exportando en versión 2 con la opción `render-profile`. Al importar un INI v1 o v2 sin esa clave, o al detectar una instancia anterior con preferencias o listas guardadas, Alba elige **Personalización avanzada** para conservar los estilos de favoritas con `.tile`. Una instancia antigua sin datos guardados recibe el mismo valor que una nueva.
+
+### Botón del panel
+
+En **Propiedades → Botón del panel** elegí solo icono, solo texto o ambos. Un texto vacío se muestra como «Alba» cuando el modo requiere una etiqueta. Las etiquetas guardadas con la versión original se conservan. La vista previa horizontal y el botón del panel se actualizan al editar. **Guardar** conserva los cambios y **Cancelar** recupera el estado anterior. **Restablecer botón del panel** solo afecta esta pestaña.
+
+- **Automático** apunta al 65 % de una fila y respeta el espacio que dejan el borde y el relleno de GTK. La cuadrícula predeterminada compensa el margen transparente de su diseño. El tamaño mostrado en la vista previa incluye ese margen.
+- **Manual** permite pedir entre 8 y 128 píxeles lógicos. El valor efectivo se limita a lo que cabe en la fila. GTK aplica la escala de la pantalla.
+- **Elegir icono** abre el selector de XFCE (Exo). Podés buscar en el tema o elegir un archivo de imagen, incluido SVG o PNG. Alba guarda la ruta local. Si el archivo falta al actualizar el botón, se usa la cuadrícula predeterminada.
+- **Margen lateral** agrega espacio a los dos lados del botón. **Separación entre icono y texto** regula la distancia entre ambos. En los paneles verticales se aplican sobre el eje vertical. En modo escritorio (deskbar) el texto se mantiene horizontal.
+
+Cada instancia guarda sus ajustes en el canal del panel, normalmente `xfce4-panel`, bajo `/plugins/plugin-N`. El número lo asigna Xfce. Se puede localizar con `xfconf-query -c xfce4-panel -lv | grep albamenu`.
+
+| Propiedades | Tipo y valores |
+| --- | --- |
+| width, height | Enteros de 460 a 1100 y de 360 a 900 |
+| tile-size | Entero de 24 a 64 |
+| render-profile | 0 para Ligero y 1 para Personalización avanzada |
+| start | 0 para Inicio, 1 para Todas y 2 para Recientes con el historial activo |
+| side | 0 para izquierda, 1 para derecha y 2 para ocultar las categorías |
+| grid, search-bottom | Booleanos para la cuadrícula de aplicaciones y el buscador inferior |
+| app-size | 0 a 3, tamaños de icono de GTK desde menú hasta diálogo |
+| category-size, spacing | Enteros de 12 a 32 y de 0 a 12 píxeles |
+| category-icons, show-count | Booleanos para iconos de categorías y contador |
+| alphabetical, recent-limit | Booleano para favoritas por nombre y entero de 1 a 50 para el historial |
+| show-avatar, show-name | Booleanos para la identificación del usuario |
+| show-folder, show-settings, show-lock, show-session | Booleanos para los cuatro accesos rápidos y de sesión |
+| show-preferences | Booleano para el botón de preferencias de Alba |
+| components | Cadena de pares `componente=posición` separados por comas. El orden de los pares define el orden dentro de cada grupo. |
+| compact, descriptions, remember | Booleanos |
+| icon, label | Nombre del icono del tema o ruta absoluta, y texto personalizado |
+| button-mode | 0 para solo icono, 1 para solo texto y 2 para ambos |
+| button-auto, button-size | Booleano para el modo automático y entero de 8 a 128 para el manual |
+| button-padding, button-gap | Enteros de 0 a 48 y de 0 a 32 píxeles respectivamente |
+| favorites, recent | Listas de identificadores de escritorio |
+
+Cada componente aparece una vez en `components`, incluso si está oculto. Los nombres corresponden a los identificadores de [THEMING.md](THEMING.md) sin el prefijo `alba-`. Si falta la propiedad o está dañada, se usa esta distribución sin cambiar las opciones `show-*` ni `search-bottom`.
+
+```text
+avatar=bottom-left,user=bottom-left,home-folder=bottom-right,settings=bottom-right,lock=bottom-right,session=bottom-right,preferences=search-right
+```
+
+**Recientes** está activado de forma predeterminada. Por defecto guarda hasta 12 identificadores locales de aplicaciones cuyo lanzamiento aceptó GIO. El límite se puede ajustar entre 1 y 50. Reducirlo descarta los registros más antiguos al guardar. No guarda búsquedas, documentos ni horas de uso. Desactivar la función en **Comportamiento** y guardar borra la lista y oculta Recientes. Si era la sección inicial, se abre Inicio. El botón de borrado inmediato funciona incluso si después cancelás el diálogo. El historial solo incluye las aperturas desde Alba. El programa iniciado podría fallar después de que GIO aceptó la solicitud.
+
+## Personalización con GTK 3
+
+El menú y el botón del panel respetan el tema GTK. Consultá [THEMING.md](THEMING.md) para personalizarlos desde `~/.config/gtk-3.0/gtk.css`, redondear las esquinas o cambiar el espaciado de un control.
+
+## X11 y Wayland
+
+El complemento usa la función de posicionamiento de ventanas de libxfce4panel 4.20. En X11 el panel gestiona el cierre al perder el foco. En Wayland conviene compilar con **gtk-layer-shell** 0.6 o posterior. Meson lo detecta automáticamente y el PKGBUILD lo incluye. Probé la versión 0.9.0 con Sway y XWayland desactivado.
+
+Con un compositor compatible con layer-shell, Alba pide el foco de teclado exclusivo mientras el menú está abierto y usa una superficie transparente en ese monitor para recibir el clic exterior. Ese clic se consume al cerrar el menú. La superficie se destruye al ocultarlo. En un entorno sin esa extensión se conserva el comportamiento que ofrece el panel, con posibles diferencias en el foco y el cierre. En la prueba de Sway, el foco podía volver a la aplicación anterior sin este ajuste.
+
+## Prueba gráfica reproducible en X11
+
+La prueba usa Xvfb, Xfwm4, un bus D-Bus privado y una carpeta personal temporal. Crea una entrada de escritorio que ejecuta touch y comprueba la escritura inmediata con el buscador arriba y abajo entre botones, las favoritas, el lanzamiento desde búsqueda y cuadrícula, el historial y los efectos de renombrar y retirar esa entrada tras volver a la cuadrícula. Usa un perfil independiente y lo elimina al salir. En Debian podés instalar las herramientas con `sudo apt install xvfb xauth xdotool xfwm4 dbus-daemon`.
+
+En CachyOS o Arch, las utilidades adicionales se instalan con `sudo pacman -S --needed xorg-server-xvfb xorg-xauth xdotool xfwm4 dbus`.
+
+Si instalaste el módulo, ejecutá `bash tests/x11.sh`. Para probar directamente desde el árbol temporal con un panel que descubra prefijos XDG, ejecutá lo siguiente desde la raíz del proyecto.
+
+```sh
+meson install -C build --destdir "$PWD/stage"
+env XDG_DATA_DIRS="$PWD/stage/usr/share:/usr/local/share:/usr/share" bash tests/x11.sh
+```
+
+En equipos lentos o bajo emulación, ampliá las esperas con `env ALBA_BOOT=32 ALBA_WAIT=4 bash tests/x11.sh`. La prueba usa su propio archivo de menú XDG y limita el catálogo a la entrada de prueba. En una instalación temporal, algunas cadenas pueden aparecer en inglés porque gettext busca su traducción en el prefijo configurado al compilar.
+
+## Desarrollo
+
+- `src/plugin.c` registra el módulo externo y conecta el botón y los eventos de Xfce.
+- `src/menu.c` construye la ventana, las vistas y los controles de teclado. Usa GTK para la selección, los colores, los estados de los botones y el tema de iconos.
+- `src/models.c` crea los modelos de Todas y de cada categoría en la primera visita. Al cambiar una favorita se actualiza su fila en los modelos que la incluyen. La búsqueda y los recientes conservan como máximo una fuente temporal cada uno. Una recarga del catálogo libera los modelos antes de retirar las aplicaciones.
+- La resolución de iconos se comparte entre páginas. Se guardan hasta 1024 respuestas por catálogo y tema de iconos, incluidas las que requieren el icono alternativo. Los modelos contienen referencias a GIcon, sin decodificar cada imagen al crear la tabla.
+- `src/icons.c` usa las dimensiones lógicas de GTK en las celdas. Conserva los píxeles de archivos locales normales solo después de dibujarlos, con un límite de 96 entradas y 1 MiB de píxeles por ventana. El dibujo final, los iconos de tema y los archivos simbólicos se delegan a GTK. Los botones individuales del perfil avanzado conservan sus GtkImage.
+- La barra de categorías reutiliza la máscara de los símbolos monocromos. Cada GtkImage sigue el color del tema y sus transiciones sin acumular una rasterización por color intermedio. Los símbolos con colores de estado conservan la paleta nativa.
+- Ligero conserva hasta seis vistas de iconos de aplicaciones por ventana, incluida la activa. Al superar el límite reutiliza la vista que lleva más tiempo sin usarse. Personalización avanzada comparte una sola cuadrícula de resultados y actualiza sus botones al cambiar de categoría.
+- `src/catalog.c` procesa los menús, conserva las categorías y escucha los cambios de Garcon.
+- `src/ranking.c` normaliza el índice, puntúa resultados y limita la lista de aperturas.
+- `src/settings.c` gestiona Xfconf y el diálogo de propiedades. `src/options.c` centraliza los valores iniciales, los límites y la lectura y escritura de perfiles.
+- `po/` contiene los catálogos de gettext. Para regenerar la plantilla usá `meson compile -C build xfce4-albamenu-plugin-pot`.
+- `tests/` reúne pruebas de GLib, una configuración de panel aislada y la prueba gráfica. La suite `icons` compara el dibujo con GTK y verifica las cachés. Se omite si no hay una pantalla GTK disponible.
+- `docs/` contiene capturas reales y el detalle de las pruebas.
+
+El plugin requiere GTK 3.24, GIO Unix 2.64, Garcon y Xfconf 4.18, y libxfce4panel 4.20 o posteriores dentro de las API compatibles de GTK 3. Se distribuye el código fuente para que el módulo se enlace con las bibliotecas de tu distribución.
+
+La disposición de instalación para Arch se puede consultar en el [listado oficial del paquete xfce4-panel](https://archlinux.org/packages/extra/x86_64/xfce4-panel/files/).

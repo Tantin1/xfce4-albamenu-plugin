@@ -1,0 +1,4 @@
+src/menu.c
+src/models.c
+src/settings.c
+src/plugin.c

@@ -1,0 +1,599 @@
+# Spanish translation for Alba Menu
+msgid ""
+msgstr ""
+"Project-Id-Version: xfce4-albamenu-plugin 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 09:10-0300\n"
+"PO-Revision-Date: 2026-12-14 22:03-0300\n"
+"Last-Translator: Alba contributors\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/menu.c:115
+msgid "Could not start the application"
+msgstr "No se pudo abrir la aplicación"
+
+#: src/menu.c:129
+msgid "This launcher is missing or is no longer available."
+msgstr "El lanzador ya no está disponible."
+
+#: src/menu.c:174 src/menu.c:1000 src/settings.c:690
+msgid "All applications"
+msgstr "Todas las aplicaciones"
+
+#: src/menu.c:174 src/menu.c:259 src/menu.c:1419 src/settings.c:690
+msgid "Home"
+msgstr "Inicio"
+
+#: src/menu.c:241 src/settings.c:653
+msgid "Categories"
+msgstr "Categorías"
+
+#: src/menu.c:260
+msgid "All apps"
+msgstr "Todas"
+
+#. A previous draft with history disabled may have removed this row.
+#: src/menu.c:261 src/menu.c:532 src/menu.c:995 src/settings.c:490
+#: src/settings.c:637 src/settings.c:690
+msgid "Recent"
+msgstr "Recientes"
+
+#: src/menu.c:325 src/models.c:92
+msgid "Toggle favorite with right-click or Ctrl+D"
+msgstr "Clic derecho o Ctrl+D para añadir o quitar de favoritas"
+
+#: src/menu.c:452
+msgid "Move up"
+msgstr "Subir"
+
+#: src/menu.c:452
+msgid "Move down"
+msgstr "Bajar"
+
+#: src/menu.c:452
+msgid "Remove from favorites"
+msgstr "Quitar de favoritas"
+
+#: src/menu.c:507
+msgid "Favorites"
+msgstr "Favoritas"
+
+#: src/menu.c:507
+msgid "Done"
+msgstr "Listo"
+
+#: src/menu.c:507
+msgid "Edit"
+msgstr "Editar"
+
+#: src/menu.c:515
+msgid "Select an app and press Ctrl+D to add a favorite."
+msgstr "Seleccioná una aplicación y pulsá Ctrl+D para añadirla a favoritas."
+
+#: src/menu.c:532
+msgid "More apps"
+msgstr "Más aplicaciones"
+
+#: src/menu.c:533
+msgid "See all"
+msgstr "Ver todas"
+
+#: src/menu.c:770
+msgid "Favorite"
+msgstr "Favorita"
+
+#: src/menu.c:851
+msgid "Clear history"
+msgstr "Borrar el historial"
+
+#: src/menu.c:938
+msgid "No recent launches yet."
+msgstr "Todavía no abriste aplicaciones desde Alba."
+
+#: src/menu.c:938
+msgid "No matches. Try another name or keyword."
+msgstr "Sin resultados. Probá con otro nombre o palabra clave."
+
+#: src/menu.c:982
+msgid "No applications found. Check the Xfce menu configuration."
+msgstr ""
+"No se encontraron aplicaciones. Revisá la configuración del menú de Xfce."
+
+#: src/menu.c:990
+msgid "Search results"
+msgstr "Resultados"
+
+#: src/menu.c:1267
+msgid "Avatar"
+msgstr "Avatar"
+
+#: src/menu.c:1268
+msgid "User name"
+msgstr "Nombre de usuario"
+
+#: src/menu.c:1269
+msgid "Home folder"
+msgstr "Carpeta personal"
+
+#: src/menu.c:1270
+msgid "Xfce Settings"
+msgstr "Configuración de Xfce"
+
+#: src/menu.c:1271
+msgid "Lock screen"
+msgstr "Bloquear pantalla"
+
+#: src/menu.c:1272
+msgid "Session options"
+msgstr "Opciones de sesión"
+
+#: src/menu.c:1273
+msgid "Alba preferences"
+msgstr "Preferencias de Alba"
+
+#: src/menu.c:1288
+msgid "User"
+msgstr "Usuario"
+
+#. GtkEntry normally hides its placeholder when focused. The search box
+#. * starts focused, so let a pass-through label describe the empty field.
+#: src/menu.c:1398 src/menu.c:1417
+msgid "Search applications…"
+msgstr "Buscar aplicaciones…"
+
+#: src/menu.c:1405
+msgid "Search applications"
+msgstr "Buscar aplicaciones"
+
+#: src/menu.c:1484 src/settings.c:652
+msgid "Applications"
+msgstr "Aplicaciones"
+
+#: src/menu.c:1516 src/settings.c:826 src/plugin.c:232 src/plugin.c:297
+#: src/plugin.c:298
+msgid "Alba Menu"
+msgstr "Menú Alba"
+
+#: src/models.c:93
+msgid "Toggle favorite with Ctrl+D"
+msgstr "Agregá o quitá de favoritas con Ctrl+D"
+
+#: src/settings.c:366
+msgid "Choose an icon"
+msgstr "Elegir un icono"
+
+#: src/settings.c:367 src/settings.c:749 src/settings.c:827
+msgid "_Cancel"
+msgstr "_Cancelar"
+
+#: src/settings.c:368
+msgid "_Select"
+msgstr "_Seleccionar"
+
+#: src/settings.c:394
+msgid "Preview"
+msgstr "Vista previa"
+
+#: src/settings.c:409
+msgid "_Show"
+msgstr "_Mostrar"
+
+#: src/settings.c:410
+msgid "Icon only"
+msgstr "Solo el icono"
+
+#: src/settings.c:410
+msgid "Text only"
+msgstr "Solo texto"
+
+#: src/settings.c:410
+msgid "Icon and text"
+msgstr "Icono y texto"
+
+#: src/settings.c:411
+msgid "_Icon"
+msgstr "_Icono"
+
+#: src/settings.c:411
+msgid "_Choose icon…"
+msgstr "_Elegir icono…"
+
+#: src/settings.c:414
+msgid "Icon si_ze (px)"
+msgstr "Tama_ño del icono (px)"
+
+#: src/settings.c:415
+msgid "Automatic"
+msgstr "Automático"
+
+#: src/settings.c:415 src/settings.c:692
+msgid "Manual"
+msgstr "Manual"
+
+#: src/settings.c:420
+msgid "_Text"
+msgstr "_Texto"
+
+#: src/settings.c:423
+msgid "Side _padding (px)"
+msgstr "_Margen lateral (px)"
+
+#: src/settings.c:424
+msgid "Icon–text _gap (px)"
+msgstr "_Separación entre icono y texto (px)"
+
+#: src/settings.c:433
+msgid "_Reset panel button"
+msgstr "_Restablecer botón del panel"
+
+#: src/settings.c:464
+msgid "Opens the application list with categories on the left."
+msgstr "Abre la lista de aplicaciones con las categorías a la izquierda."
+
+#: src/settings.c:465
+msgid "Opens the application grid. Home shows your favorite tiles."
+msgstr ""
+"Abre la cuadrícula de aplicaciones. En Inicio también verás las favoritas en "
+"cuadrícula."
+
+#: src/settings.c:466
+msgid ""
+"Hides the sidebar. Use the button next to search to switch between Home and "
+"All apps."
+msgstr ""
+"Oculta la barra lateral. El botón junto al buscador permite alternar entre "
+"Inicio y Todas."
+
+#: src/settings.c:467
+msgid "Opens Home with favorites in a grid and recent applications in a list."
+msgstr ""
+"Abre Inicio con las favoritas en cuadrícula y las aplicaciones recientes en "
+"lista."
+
+#: src/settings.c:504
+msgid "Custom"
+msgstr "Personalizada"
+
+#: src/settings.c:507
+msgid ""
+"Your own combination of start page, sidebar position and application view."
+msgstr ""
+"Tu propia combinación de página inicial, posición de las categorías y vista "
+"de aplicaciones."
+
+#: src/settings.c:588
+msgid "Top left"
+msgstr "Superior izquierda"
+
+#: src/settings.c:588
+msgid "Top center"
+msgstr "Superior central"
+
+#: src/settings.c:588
+msgid "Top right"
+msgstr "Superior derecha"
+
+#: src/settings.c:589
+msgid "Bottom left"
+msgstr "Inferior izquierda"
+
+#: src/settings.c:589
+msgid "Bottom center"
+msgstr "Inferior central"
+
+#: src/settings.c:589
+msgid "Bottom right"
+msgstr "Inferior derecha"
+
+#: src/settings.c:590
+msgid "Left of search"
+msgstr "Izquierda del buscador"
+
+#: src/settings.c:590
+msgid "Right of search"
+msgstr "Derecha del buscador"
+
+#: src/settings.c:590
+msgid "Not shown"
+msgstr "Oculto"
+
+#: src/settings.c:598
+msgid "Search bar"
+msgstr "Buscador"
+
+#: src/settings.c:598
+msgid "Top"
+msgstr "Arriba"
+
+#: src/settings.c:598
+msgid "Bottom"
+msgstr "Abajo"
+
+#: src/settings.c:612
+#, c-format
+msgid "Move %s right"
+msgstr "Mover «%s» a la derecha"
+
+#: src/settings.c:612
+#, c-format
+msgid "Move %s left"
+msgstr "Mover «%s» a la izquierda"
+
+#: src/settings.c:620
+msgid "_Reset component layout"
+msgstr "_Restablecer distribución de componentes"
+
+#: src/settings.c:624
+msgid ""
+"Arrows change the order within a position. Only installed actions appear in "
+"the menu."
+msgstr ""
+"Usá las flechas para ordenar cada grupo. El menú solo muestra las acciones "
+"instaladas."
+
+#: src/settings.c:649
+msgid "_Layout"
+msgstr "_Distribución"
+
+#: src/settings.c:650
+msgid "Classic"
+msgstr "Clásica"
+
+#: src/settings.c:650
+msgid "Modern"
+msgstr "Moderna"
+
+#: src/settings.c:650
+msgid "Minimal"
+msgstr "Minimalista"
+
+#: src/settings.c:650
+msgid "Hybrid"
+msgstr "Híbrida"
+
+#: src/settings.c:652
+msgid "List"
+msgstr "Lista"
+
+#: src/settings.c:652
+msgid "Grid"
+msgstr "Cuadrícula"
+
+#: src/settings.c:654
+msgid "Left"
+msgstr "Izquierda"
+
+#: src/settings.c:654
+msgid "Right"
+msgstr "Derecha"
+
+#: src/settings.c:654
+msgid "Hidden"
+msgstr "Ocultas"
+
+#: src/settings.c:655
+msgid "_Rendering profile"
+msgstr "_Perfil de rendimiento"
+
+#: src/settings.c:656
+msgid "Lightweight"
+msgstr "Ligero"
+
+#: src/settings.c:656
+msgid "Advanced customization"
+msgstr "Personalización avanzada"
+
+#: src/settings.c:658
+msgid ""
+"Lightweight shares cell renderers. Advanced customization gives each tile "
+"and Home shortcut its own CSS elements."
+msgstr ""
+"Ligero reutiliza las celdas. Personalización avanzada permite aplicar CSS a "
+"cada mosaico y acceso de Inicio por separado."
+
+#: src/settings.c:659
+msgid "Size and spacing"
+msgstr "Tamaño y separación"
+
+#: src/settings.c:667
+msgid "Width"
+msgstr "Ancho"
+
+#: src/settings.c:668
+msgid "Height"
+msgstr "Alto"
+
+#: src/settings.c:669
+msgid "Width × height (px)"
+msgstr "Ancho × alto (px)"
+
+#: src/settings.c:670
+msgid "Application icons"
+msgstr "Iconos de aplicaciones"
+
+#: src/settings.c:671
+msgid "Small"
+msgstr "Pequeños"
+
+#: src/settings.c:671
+msgid "Medium"
+msgstr "Medianos"
+
+#: src/settings.c:671
+msgid "Large"
+msgstr "Grandes"
+
+#: src/settings.c:671
+msgid "Extra large"
+msgstr "Muy grandes"
+
+#: src/settings.c:672
+msgid "_Favorite icon size (px)"
+msgstr "_Tamaño de los iconos favoritos (px)"
+
+#: src/settings.c:673
+msgid "Category icons (px)"
+msgstr "Iconos de categorías (px)"
+
+#: src/settings.c:674
+msgid "Item spacing (px)"
+msgstr "Separación entre elementos (px)"
+
+#: src/settings.c:675
+msgid "Details"
+msgstr "Detalles"
+
+#: src/settings.c:676
+msgid "Show application _descriptions in lists"
+msgstr "Mostrar _descripciones en las listas"
+
+#: src/settings.c:677
+msgid "Show application count"
+msgstr "Mostrar el número de aplicaciones"
+
+#: src/settings.c:678
+msgid "Show category icons"
+msgstr "Mostrar iconos de categorías"
+
+#: src/settings.c:679
+msgid "Show only _icons in the sidebar"
+msgstr "Mostrar solo _iconos en la barra lateral"
+
+#: src/settings.c:689
+msgid "Start _page"
+msgstr "_Página inicial"
+
+#: src/settings.c:691
+msgid "Favorite order"
+msgstr "Orden de las favoritas"
+
+#: src/settings.c:692
+msgid "Alphabetical"
+msgstr "Alfabético"
+
+#: src/settings.c:693
+msgid "Switch back to manual order to recover your arrangement."
+msgstr "Volvé al orden manual para recuperar la posición de tus favoritas."
+
+#: src/settings.c:694
+msgid "History"
+msgstr "Historial"
+
+#: src/settings.c:695
+msgid "_Remember applications launched from Alba"
+msgstr "_Recordar las aplicaciones abiertas desde Alba"
+
+#: src/settings.c:696
+msgid "Recent applications"
+msgstr "Aplicaciones recientes"
+
+#: src/settings.c:697
+msgid ""
+"Only application IDs are stored. Saving a smaller limit removes the oldest "
+"entries. Turning history off clears it when you save."
+msgstr ""
+"Solo se guardan identificadores de aplicaciones. Al guardar, reducir el "
+"límite elimina las entradas más antiguas y desactivar el historial lo borra "
+"por completo."
+
+#: src/settings.c:698
+msgid "_Clear history now"
+msgstr "_Borrar el historial ahora"
+
+#: src/settings.c:733
+msgid "Could not export preferences"
+msgstr "No se pudieron exportar las preferencias"
+
+#: src/settings.c:733
+msgid "Could not import preferences"
+msgstr "No se pudieron importar las preferencias"
+
+#: src/settings.c:735
+msgid "Invalid or incompatible Alba profile."
+msgstr "El perfil de Alba no es válido o es incompatible."
+
+#: src/settings.c:747
+msgid "Export preferences"
+msgstr "Exportar preferencias"
+
+#: src/settings.c:747
+msgid "Import preferences"
+msgstr "Importar preferencias"
+
+#: src/settings.c:749
+msgid "_Export"
+msgstr "_Exportar"
+
+#: src/settings.c:749
+msgid "_Import"
+msgstr "_Importar"
+
+#: src/settings.c:770
+msgid "Preferences files"
+msgstr "Archivos de preferencias"
+
+#: src/settings.c:771
+msgid ""
+"Export the current settings to an INI file. Favorites, launch history and "
+"custom image files are not included."
+msgstr ""
+"Exportá los ajustes actuales a un archivo INI. Las favoritas, el historial y "
+"los archivos de imagen quedan fuera del perfil."
+
+#: src/settings.c:774
+msgid "_Import…"
+msgstr "_Importar…"
+
+#: src/settings.c:775
+msgid "_Export…"
+msgstr "_Exportar…"
+
+#: src/settings.c:781
+msgid "Defaults"
+msgstr "Valores predeterminados"
+
+#: src/settings.c:782
+msgid "_Reset all preferences"
+msgstr "_Restablecer todas las preferencias"
+
+#: src/settings.c:786
+msgid ""
+"Review imported or reset settings before saving. Check the history limit in "
+"Behavior. Cancel discards these changes."
+msgstr ""
+"Podés revisar los ajustes importados o restablecidos antes de guardar. "
+"Comprobá el límite del historial en Comportamiento. Cancelar descarta los "
+"cambios."
+
+#: src/settings.c:828
+msgid "_Save"
+msgstr "_Guardar"
+
+#: src/settings.c:844
+msgid "Panel button"
+msgstr "Botón del panel"
+
+#: src/settings.c:845
+msgid "Appearance"
+msgstr "Apariencia"
+
+#: src/settings.c:846
+msgid "Behavior"
+msgstr "Comportamiento"
+
+#: src/settings.c:847
+msgid "Component layout"
+msgstr "Distribución de componentes"
+
+#: src/settings.c:848
+msgid "Advanced"
+msgstr "Avanzado"
+
+#: src/plugin.c:236
+msgid "An application launcher for the Xfce panel."
+msgstr "Un lanzador de aplicaciones para el panel de Xfce."

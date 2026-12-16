@@ -1,0 +1,10 @@
+[Xfce Panel]
+Type=X-XFCE-PanelPlugin
+Name=Alba Menu
+Name[es]=Menú Alba
+Comment=Find and launch applications, manage favorites and recent launches
+Comment[es]=Buscá aplicaciones y organizá tus favoritas y recientes
+Icon=view-app-grid-symbolic
+X-XFCE-Module=albamenu
+X-XFCE-Internal=FALSE
+X-XFCE-API=2.0

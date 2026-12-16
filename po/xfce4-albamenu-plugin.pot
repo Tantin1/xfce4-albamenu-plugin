@@ -1,0 +1,582 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the xfce4-albamenu-plugin package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: xfce4-albamenu-plugin\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 09:10-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/menu.c:115
+msgid "Could not start the application"
+msgstr ""
+
+#: src/menu.c:129
+msgid "This launcher is missing or is no longer available."
+msgstr ""
+
+#: src/menu.c:174 src/menu.c:1000 src/settings.c:690
+msgid "All applications"
+msgstr ""
+
+#: src/menu.c:174 src/menu.c:259 src/menu.c:1419 src/settings.c:690
+msgid "Home"
+msgstr ""
+
+#: src/menu.c:241 src/settings.c:653
+msgid "Categories"
+msgstr ""
+
+#: src/menu.c:260
+msgid "All apps"
+msgstr ""
+
+#. A previous draft with history disabled may have removed this row.
+#: src/menu.c:261 src/menu.c:532 src/menu.c:995 src/settings.c:490
+#: src/settings.c:637 src/settings.c:690
+msgid "Recent"
+msgstr ""
+
+#: src/menu.c:325 src/models.c:92
+msgid "Toggle favorite with right-click or Ctrl+D"
+msgstr ""
+
+#: src/menu.c:452
+msgid "Move up"
+msgstr ""
+
+#: src/menu.c:452
+msgid "Move down"
+msgstr ""
+
+#: src/menu.c:452
+msgid "Remove from favorites"
+msgstr ""
+
+#: src/menu.c:507
+msgid "Favorites"
+msgstr ""
+
+#: src/menu.c:507
+msgid "Done"
+msgstr ""
+
+#: src/menu.c:507
+msgid "Edit"
+msgstr ""
+
+#: src/menu.c:515
+msgid "Select an app and press Ctrl+D to add a favorite."
+msgstr ""
+
+#: src/menu.c:532
+msgid "More apps"
+msgstr ""
+
+#: src/menu.c:533
+msgid "See all"
+msgstr ""
+
+#: src/menu.c:770
+msgid "Favorite"
+msgstr ""
+
+#: src/menu.c:851
+msgid "Clear history"
+msgstr ""
+
+#: src/menu.c:938
+msgid "No recent launches yet."
+msgstr ""
+
+#: src/menu.c:938
+msgid "No matches. Try another name or keyword."
+msgstr ""
+
+#: src/menu.c:982
+msgid "No applications found. Check the Xfce menu configuration."
+msgstr ""
+
+#: src/menu.c:990
+msgid "Search results"
+msgstr ""
+
+#: src/menu.c:1267
+msgid "Avatar"
+msgstr ""
+
+#: src/menu.c:1268
+msgid "User name"
+msgstr ""
+
+#: src/menu.c:1269
+msgid "Home folder"
+msgstr ""
+
+#: src/menu.c:1270
+msgid "Xfce Settings"
+msgstr ""
+
+#: src/menu.c:1271
+msgid "Lock screen"
+msgstr ""
+
+#: src/menu.c:1272
+msgid "Session options"
+msgstr ""
+
+#: src/menu.c:1273
+msgid "Alba preferences"
+msgstr ""
+
+#: src/menu.c:1288
+msgid "User"
+msgstr ""
+
+#. GtkEntry normally hides its placeholder when focused. The search box
+#. * starts focused, so let a pass-through label describe the empty field.
+#: src/menu.c:1398 src/menu.c:1417
+msgid "Search applications…"
+msgstr ""
+
+#: src/menu.c:1405
+msgid "Search applications"
+msgstr ""
+
+#: src/menu.c:1484 src/settings.c:652
+msgid "Applications"
+msgstr ""
+
+#: src/menu.c:1516 src/settings.c:826 src/plugin.c:232 src/plugin.c:297
+#: src/plugin.c:298
+msgid "Alba Menu"
+msgstr ""
+
+#: src/models.c:93
+msgid "Toggle favorite with Ctrl+D"
+msgstr ""
+
+#: src/settings.c:366
+msgid "Choose an icon"
+msgstr ""
+
+#: src/settings.c:367 src/settings.c:749 src/settings.c:827
+msgid "_Cancel"
+msgstr ""
+
+#: src/settings.c:368
+msgid "_Select"
+msgstr ""
+
+#: src/settings.c:394
+msgid "Preview"
+msgstr ""
+
+#: src/settings.c:409
+msgid "_Show"
+msgstr ""
+
+#: src/settings.c:410
+msgid "Icon only"
+msgstr ""
+
+#: src/settings.c:410
+msgid "Text only"
+msgstr ""
+
+#: src/settings.c:410
+msgid "Icon and text"
+msgstr ""
+
+#: src/settings.c:411
+msgid "_Icon"
+msgstr ""
+
+#: src/settings.c:411
+msgid "_Choose icon…"
+msgstr ""
+
+#: src/settings.c:414
+msgid "Icon si_ze (px)"
+msgstr ""
+
+#: src/settings.c:415
+msgid "Automatic"
+msgstr ""
+
+#: src/settings.c:415 src/settings.c:692
+msgid "Manual"
+msgstr ""
+
+#: src/settings.c:420
+msgid "_Text"
+msgstr ""
+
+#: src/settings.c:423
+msgid "Side _padding (px)"
+msgstr ""
+
+#: src/settings.c:424
+msgid "Icon–text _gap (px)"
+msgstr ""
+
+#: src/settings.c:433
+msgid "_Reset panel button"
+msgstr ""
+
+#: src/settings.c:464
+msgid "Opens the application list with categories on the left."
+msgstr ""
+
+#: src/settings.c:465
+msgid "Opens the application grid. Home shows your favorite tiles."
+msgstr ""
+
+#: src/settings.c:466
+msgid ""
+"Hides the sidebar. Use the button next to search to switch between Home and "
+"All apps."
+msgstr ""
+
+#: src/settings.c:467
+msgid "Opens Home with favorites in a grid and recent applications in a list."
+msgstr ""
+
+#: src/settings.c:504
+msgid "Custom"
+msgstr ""
+
+#: src/settings.c:507
+msgid ""
+"Your own combination of start page, sidebar position and application view."
+msgstr ""
+
+#: src/settings.c:588
+msgid "Top left"
+msgstr ""
+
+#: src/settings.c:588
+msgid "Top center"
+msgstr ""
+
+#: src/settings.c:588
+msgid "Top right"
+msgstr ""
+
+#: src/settings.c:589
+msgid "Bottom left"
+msgstr ""
+
+#: src/settings.c:589
+msgid "Bottom center"
+msgstr ""
+
+#: src/settings.c:589
+msgid "Bottom right"
+msgstr ""
+
+#: src/settings.c:590
+msgid "Left of search"
+msgstr ""
+
+#: src/settings.c:590
+msgid "Right of search"
+msgstr ""
+
+#: src/settings.c:590
+msgid "Not shown"
+msgstr ""
+
+#: src/settings.c:598
+msgid "Search bar"
+msgstr ""
+
+#: src/settings.c:598
+msgid "Top"
+msgstr ""
+
+#: src/settings.c:598
+msgid "Bottom"
+msgstr ""
+
+#: src/settings.c:612
+#, c-format
+msgid "Move %s right"
+msgstr ""
+
+#: src/settings.c:612
+#, c-format
+msgid "Move %s left"
+msgstr ""
+
+#: src/settings.c:620
+msgid "_Reset component layout"
+msgstr ""
+
+#: src/settings.c:624
+msgid ""
+"Arrows change the order within a position. Only installed actions appear in "
+"the menu."
+msgstr ""
+
+#: src/settings.c:649
+msgid "_Layout"
+msgstr ""
+
+#: src/settings.c:650
+msgid "Classic"
+msgstr ""
+
+#: src/settings.c:650
+msgid "Modern"
+msgstr ""
+
+#: src/settings.c:650
+msgid "Minimal"
+msgstr ""
+
+#: src/settings.c:650
+msgid "Hybrid"
+msgstr ""
+
+#: src/settings.c:652
+msgid "List"
+msgstr ""
+
+#: src/settings.c:652
+msgid "Grid"
+msgstr ""
+
+#: src/settings.c:654
+msgid "Left"
+msgstr ""
+
+#: src/settings.c:654
+msgid "Right"
+msgstr ""
+
+#: src/settings.c:654
+msgid "Hidden"
+msgstr ""
+
+#: src/settings.c:655
+msgid "_Rendering profile"
+msgstr ""
+
+#: src/settings.c:656
+msgid "Lightweight"
+msgstr ""
+
+#: src/settings.c:656
+msgid "Advanced customization"
+msgstr ""
+
+#: src/settings.c:658
+msgid ""
+"Lightweight shares cell renderers. Advanced customization gives each tile "
+"and Home shortcut its own CSS elements."
+msgstr ""
+
+#: src/settings.c:659
+msgid "Size and spacing"
+msgstr ""
+
+#: src/settings.c:667
+msgid "Width"
+msgstr ""
+
+#: src/settings.c:668
+msgid "Height"
+msgstr ""
+
+#: src/settings.c:669
+msgid "Width × height (px)"
+msgstr ""
+
+#: src/settings.c:670
+msgid "Application icons"
+msgstr ""
+
+#: src/settings.c:671
+msgid "Small"
+msgstr ""
+
+#: src/settings.c:671
+msgid "Medium"
+msgstr ""
+
+#: src/settings.c:671
+msgid "Large"
+msgstr ""
+
+#: src/settings.c:671
+msgid "Extra large"
+msgstr ""
+
+#: src/settings.c:672
+msgid "_Favorite icon size (px)"
+msgstr ""
+
+#: src/settings.c:673
+msgid "Category icons (px)"
+msgstr ""
+
+#: src/settings.c:674
+msgid "Item spacing (px)"
+msgstr ""
+
+#: src/settings.c:675
+msgid "Details"
+msgstr ""
+
+#: src/settings.c:676
+msgid "Show application _descriptions in lists"
+msgstr ""
+
+#: src/settings.c:677
+msgid "Show application count"
+msgstr ""
+
+#: src/settings.c:678
+msgid "Show category icons"
+msgstr ""
+
+#: src/settings.c:679
+msgid "Show only _icons in the sidebar"
+msgstr ""
+
+#: src/settings.c:689
+msgid "Start _page"
+msgstr ""
+
+#: src/settings.c:691
+msgid "Favorite order"
+msgstr ""
+
+#: src/settings.c:692
+msgid "Alphabetical"
+msgstr ""
+
+#: src/settings.c:693
+msgid "Switch back to manual order to recover your arrangement."
+msgstr ""
+
+#: src/settings.c:694
+msgid "History"
+msgstr ""
+
+#: src/settings.c:695
+msgid "_Remember applications launched from Alba"
+msgstr ""
+
+#: src/settings.c:696
+msgid "Recent applications"
+msgstr ""
+
+#: src/settings.c:697
+msgid ""
+"Only application IDs are stored. Saving a smaller limit removes the oldest "
+"entries. Turning history off clears it when you save."
+msgstr ""
+
+#: src/settings.c:698
+msgid "_Clear history now"
+msgstr ""
+
+#: src/settings.c:733
+msgid "Could not export preferences"
+msgstr ""
+
+#: src/settings.c:733
+msgid "Could not import preferences"
+msgstr ""
+
+#: src/settings.c:735
+msgid "Invalid or incompatible Alba profile."
+msgstr ""
+
+#: src/settings.c:747
+msgid "Export preferences"
+msgstr ""
+
+#: src/settings.c:747
+msgid "Import preferences"
+msgstr ""
+
+#: src/settings.c:749
+msgid "_Export"
+msgstr ""
+
+#: src/settings.c:749
+msgid "_Import"
+msgstr ""
+
+#: src/settings.c:770
+msgid "Preferences files"
+msgstr ""
+
+#: src/settings.c:771
+msgid ""
+"Export the current settings to an INI file. Favorites, launch history and "
+"custom image files are not included."
+msgstr ""
+
+#: src/settings.c:774
+msgid "_Import…"
+msgstr ""
+
+#: src/settings.c:775
+msgid "_Export…"
+msgstr ""
+
+#: src/settings.c:781
+msgid "Defaults"
+msgstr ""
+
+#: src/settings.c:782
+msgid "_Reset all preferences"
+msgstr ""
+
+#: src/settings.c:786
+msgid ""
+"Review imported or reset settings before saving. Check the history limit in "
+"Behavior. Cancel discards these changes."
+msgstr ""
+
+#: src/settings.c:828
+msgid "_Save"
+msgstr ""
+
+#: src/settings.c:844
+msgid "Panel button"
+msgstr ""
+
+#: src/settings.c:845
+msgid "Appearance"
+msgstr ""
+
+#: src/settings.c:846
+msgid "Behavior"
+msgstr ""
+
+#: src/settings.c:847
+msgid "Component layout"
+msgstr ""
+
+#: src/settings.c:848
+msgid "Advanced"
+msgstr ""
+
+#: src/plugin.c:236
+msgid "An application launcher for the Xfce panel."
+msgstr ""
