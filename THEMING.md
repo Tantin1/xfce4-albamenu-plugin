@@ -68,6 +68,15 @@ Los identificadores de los controles se conservan al moverlos. Usá `#alba-sessi
 | `#alba-grid` | Cuadrícula de Todas y de las categorías. En Ligero, el tema puede usar `#alba-grid:selected` para la selección. |
 | `#alba-clear-history`, `#alba-empty` | Botón para vaciar el historial y vista sin resultados. |
 
+Algunos temas, como Adwaita y Greybird, no resaltan las filas de una lista ni los mosaicos de una cuadrícula al pasar el puntero. Al abrirse, Alba dibuja con el tema activo una celda normal y otra bajo el puntero. Si se ven iguales, agrega un resaltado sutil sobre las celdas sin seleccionar: `alpha(currentColor, 0.08)`. Si el tema tiene su propio resaltado, Alba no agrega nada. La comprobación se repite solo cuando cambiás el tema o su variante oscura. Para usar otro color, o `transparent` para quitarlo, agregá esta regla a tu `gtk.css`:
+
+```css
+#alba iconview.cell:hover:not(:selected),
+#alba treeview.cell:hover:not(:selected) {
+    background-color: alpha(currentColor, 0.12);
+}
+```
+
 En ambos perfiles, las listas de aplicaciones, las búsquedas y la página Recientes usan `GtkTreeView`. Podés cambiar la tipografía, la separación general y los estados que admite el tema. El icono, el texto y la estrella de una fila se dibujan con renderizadores y carecen de nodos CSS independientes.
 
 ### Inicio y favoritas
@@ -80,6 +89,7 @@ En ambos perfiles, las listas de aplicaciones, las búsquedas y la página Recie
 | `#alba-edit-favorites` | Botón para editar o terminar la edición. |
 | `#alba .alba-favorite-editor` | Fila de edición. Usá `#alba .alba-favorite-editor button` para seleccionar sus controles. |
 | `#alba-quick`, `#alba-show-all` | Resumen de Recientes o Más aplicaciones y botón para abrir la lista completa. |
+| `treeview#alba-quick` | Accesos de Inicio en Ligero. Admite `-AlbaQuickList-row-padding` para la altura de sus filas. Ver [Altura de los accesos de Inicio](#altura-de-los-accesos-de-inicio). |
 | `#alba .quick` | Vista de accesos en Ligero o cada botón de acceso en Personalización avanzada. |
 
 ### Perfiles de rendimiento
@@ -118,6 +128,39 @@ Elegí **Propiedades → Apariencia → Perfil de rendimiento** y guardá. El ca
 ```
 
 En el perfil avanzado, usá `:hover`, `:active` y `:focus` sobre los botones. Las reglas con `flowboxchild:nth-child(2)` siguen la posición del elemento cuando cambia el orden. Entre la cuadrícula y el botón hay un `flowboxchild`, por eso conviene usar `#alba-favorites .tile`. El color de los iconos simbólicos depende del tema. Los márgenes, bordes y mínimos de tamaño pueden reducir la cantidad de columnas.
+
+### Altura de los accesos de Inicio
+
+En Ligero, los accesos que aparecen bajo Recientes, o bajo Más aplicaciones cuando el historial está vacío, son una lista `GtkTreeView` llamada `#alba-quick`. Sus filas carecen de nodos CSS, por eso `#alba-applications` y las reglas sobre `row` no las alcanzan. Tres valores suman su altura además del icono y del texto:
+
+| Propiedad en `treeview#alba-quick` | Qué controla | Valor de Alba |
+| --- | --- | --- |
+| `padding-top`, `padding-bottom` | Relleno CSS. GTK lo aplica a cada fila de la lista. | 5 px, de la regla `#alba .quick` |
+| `-AlbaQuickList-row-padding` | Relleno vertical de las celdas del icono y del texto. Acepta de 0 a 32. | -1: lo calcula Alba a partir de **Espaciado** |
+| `-GtkTreeView-vertical-separator` | Separación entre filas. | La del tema |
+
+Para la lista más compacta, agregá esta regla. El icono conserva el tamaño elegido en Apariencia, y la fila queda tan alta como el icono:
+
+```css
+treeview#alba-quick {
+    padding-top: 0;
+    padding-bottom: 0;
+    -AlbaQuickList-row-padding: 0;
+    -GtkTreeView-vertical-separator: 0;
+}
+```
+
+Un punto intermedio deja aire alrededor del texto:
+
+```css
+treeview#alba-quick {
+    padding-top: 1px;
+    padding-bottom: 1px;
+    -AlbaQuickList-row-padding: 2;
+}
+```
+
+Con el tema Adwaita, iconos de 32 px y el espaciado predeterminado, cada fila mide 52 px. La regla intermedia la deja en 40 px y la compacta, en 32 px. Las categorías, Todas, la búsqueda, Recientes y las favoritas no cambian. Para volver al valor de Alba, quitá la regla o usá `-AlbaQuickList-row-padding: -1`. El prefijo `treeview` limita la regla a Ligero. En Personalización avanzada, `#alba-quick` es una cuadrícula de botones: para cambiar la altura, usá `#alba-quick .quick { padding: 1px 9px; }` y **Espaciado**.
 
 ### Identidad, accesos y acciones de sesión
 

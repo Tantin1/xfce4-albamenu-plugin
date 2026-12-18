@@ -608,6 +608,10 @@ grid_click(GtkIconView *view, GdkEventButton *event, Alba *a)
 typedef struct {
     GtkIconView parent;
     GtkCellRenderer *text;
+    /* Last style that reached GtkIconView, see alba_grid_style_updated(). */
+    GtkStateFlags state;
+    gchar *font;
+    gdouble opacity;
 } AlbaGrid;
 
 typedef GtkIconViewClass AlbaGridClass;
@@ -663,11 +667,49 @@ alba_grid_width_for_height(GtkWidget *widget, gint height, gint *minimum, gint *
     GTK_WIDGET_CLASS(alba_grid_parent_class)->get_preferred_width(widget, minimum, natural);
 }
 
+/* GTK 3 measures any widget with text again when only its color changes.
+ * The menu toggles :backdrop twice on every opening, once when shown and
+ * once when focused, and GtkIconView then measures and places every item
+ * again. When only :backdrop changed and the font and opacity are the same,
+ * the layout cannot change: repaint with the new colors instead. */
+static void
+alba_grid_style_updated(GtkWidget *widget)
+{
+    AlbaGrid *grid = (AlbaGrid *)widget;
+    GtkStyleContext *style = gtk_widget_get_style_context(widget);
+    GtkStateFlags state = gtk_widget_get_state_flags(widget);
+    PangoFontDescription *description = NULL;
+    gdouble opacity = 1;
+    gtk_style_context_get(style, gtk_style_context_get_state(style),
+                          "font", &description, "opacity", &opacity, NULL);
+    g_autofree gchar *font = description ? pango_font_description_to_string(description) : NULL;
+    g_clear_pointer(&description, pango_font_description_free);
+    gboolean backdrop_only = grid->font && font && (state ^ grid->state) == GTK_STATE_FLAG_BACKDROP &&
+                             g_str_equal(font, grid->font) && opacity == grid->opacity;
+    grid->state = state;
+    grid->opacity = opacity;
+    g_free(grid->font);
+    grid->font = g_steal_pointer(&font);
+    if (backdrop_only)
+        gtk_widget_queue_draw(widget);
+    else
+        GTK_WIDGET_CLASS(alba_grid_parent_class)->style_updated(widget);
+}
+
+static void
+alba_grid_finalize(GObject *object)
+{
+    g_free(((AlbaGrid *)object)->font);
+    G_OBJECT_CLASS(alba_grid_parent_class)->finalize(object);
+}
+
 static void
 alba_grid_class_init(AlbaGridClass *klass)
 {
+    G_OBJECT_CLASS(klass)->finalize = alba_grid_finalize;
     GTK_WIDGET_CLASS(klass)->size_allocate = alba_grid_size_allocate;
     GTK_WIDGET_CLASS(klass)->get_preferred_width_for_height = alba_grid_width_for_height;
+    GTK_WIDGET_CLASS(klass)->style_updated = alba_grid_style_updated;
 }
 
 static void
@@ -734,10 +776,72 @@ new_grid(Alba *a, GridKind kind)
     return GTK_WIDGET(view);
 }
 
+/* Home shortcuts in the lightweight profile. Their cells have no CSS nodes,
+ * so the list reads the vertical padding of its rows from gtk.css:
+ *   treeview#alba-quick { -AlbaQuickList-row-padding: 2; }
+ * -1 keeps the padding derived from the Spacing preference. */
+typedef GtkTreeView AlbaQuickList;
+typedef GtkTreeViewClass AlbaQuickListClass;
+G_DEFINE_TYPE(AlbaQuickList, alba_quick_list, GTK_TYPE_TREE_VIEW)
+
+static gboolean
+set_cell_ypad(GtkCellRenderer *cell, gint ypad)
+{
+    gint xpad, old, width, height;
+    gtk_cell_renderer_get_padding(cell, &xpad, &old);
+    if (old == ypad)
+        return FALSE;
+    gtk_cell_renderer_get_fixed_size(cell, &width, &height);
+    if (height >= 0)
+        gtk_cell_renderer_set_fixed_size(cell, width, height - 2 * old + 2 * ypad);
+    gtk_cell_renderer_set_padding(cell, xpad, ypad);
+    return TRUE;
+}
+
+static void
+quick_list_padding(GtkWidget *widget)
+{
+    GtkCellRenderer *icon = g_object_get_data(G_OBJECT(widget), "alba-icon");
+    GtkCellRenderer *text = g_object_get_data(G_OBJECT(widget), "alba-text");
+    if (!icon || !text)
+        return;
+    gint spacing = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "alba-spacing"));
+    gint padding;
+    gtk_widget_style_get(widget, "row-padding", &padding, NULL);
+    gboolean changed = set_cell_ypad(icon, padding < 0 ? spacing : padding);
+    changed |= set_cell_ypad(text, padding < 0 ? spacing + 2 : padding);
+    /* Drop the cached row heights. There are three rows at most. */
+    if (changed)
+        gtk_tree_view_columns_autosize(GTK_TREE_VIEW(widget));
+}
+
+static void
+alba_quick_list_style_updated(GtkWidget *widget)
+{
+    GTK_WIDGET_CLASS(alba_quick_list_parent_class)->style_updated(widget);
+    quick_list_padding(widget);
+}
+
+static void
+alba_quick_list_class_init(AlbaQuickListClass *klass)
+{
+    GtkWidgetClass *widget = GTK_WIDGET_CLASS(klass);
+    widget->style_updated = alba_quick_list_style_updated;
+    gtk_widget_class_install_style_property(widget,
+        g_param_spec_int("row-padding", "Row padding", "Vertical padding of each Home shortcut row",
+                         -1, 32, -1, G_PARAM_READABLE | G_PARAM_STATIC_STRINGS));
+}
+
+static void
+alba_quick_list_init(AlbaQuickList *list)
+{
+}
+
 static GtkWidget *
 new_list(Alba *a, gboolean shortcuts)
 {
-    GtkTreeView *view = GTK_TREE_VIEW(gtk_tree_view_new());
+    GtkTreeView *view = GTK_TREE_VIEW(shortcuts ? g_object_new(alba_quick_list_get_type(), NULL)
+                                                : gtk_tree_view_new());
     gtk_tree_view_set_headers_visible(view, FALSE);
     gtk_tree_view_set_enable_search(view, FALSE);
     gtk_tree_view_set_activate_on_single_click(view, TRUE);
@@ -759,8 +863,12 @@ new_list(Alba *a, gboolean shortcuts)
     gtk_tree_view_append_column(view, main);
 
     g_signal_connect(view, "row-activated", G_CALLBACK(activate), a);
-    if (shortcuts)
+    if (shortcuts) {
+        g_object_set_data(G_OBJECT(view), "alba-icon", icon);
+        g_object_set_data(G_OBJECT(view), "alba-text", text);
+        g_object_set_data(G_OBJECT(view), "alba-spacing", GINT_TO_POINTER(a->prefs.spacing));
         return GTK_WIDGET(view);
+    }
 
     GtkCellRenderer *star = gtk_cell_renderer_pixbuf_new();
     g_object_set(star, "stock-size", GTK_ICON_SIZE_MENU, NULL);
@@ -813,6 +921,8 @@ home_items(Alba *a, GPtrArray *apps, GridKind kind)
         ? new_list(a, TRUE) : new_grid(a, kind);
     gtk_widget_set_name(items, quick ? "alba-quick" : "alba-favorites");
     pack(a->home, items, FALSE);
+    if (quick && GTK_IS_TREE_VIEW(items))
+        quick_list_padding(items); /* Named and anchored: gtk.css applies now. */
     if (!a->first)
         a->first = items;
     if (GTK_IS_FLOW_BOX(items)) {
@@ -1436,6 +1546,21 @@ search_bar(Alba *a, const Preferences *p)
     return bar;
 }
 
+/* A non-resizable GtkWindow asks for the natural width. Constrain only the
+ * name, and only as much as needed, if the bar holding it would widen it. */
+static void
+fit_user(GtkWidget *user, GtkWidget *bar, gint width)
+{
+    gtk_label_set_max_width_chars(GTK_LABEL(user), -1);
+    for (gint chars = 32; chars >= 2; chars /= 2) {
+        gint natural;
+        gtk_widget_get_preferred_width(bar, NULL, &natural);
+        if (natural <= width)
+            break;
+        gtk_label_set_max_width_chars(GTK_LABEL(user), chars);
+    }
+}
+
 /* The diagram and the real menu use the same ordering and packing rules.
  * In the diagram only lightweight labels and icons stand in for controls. */
 static void
@@ -1452,17 +1577,9 @@ arrange(Alba *a, const Preferences *p, GtkWidget *root, GtkWidget *body)
         if (previous)
             pack(root, gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE);
         pack(root, rows[i], rows[i] == body);
-        /* A non-resizable GtkWindow asks for the natural width. Constrain
-         * only the name, once at construction, if this bar would widen it. */
         if (a && a->user && gtk_widget_is_ancestor(a->user, rows[i])) {
             gtk_widget_show_all(rows[i]);
-            for (gint chars = 32; chars >= 2; chars /= 2) {
-                gint width;
-                gtk_widget_get_preferred_width(rows[i], NULL, &width);
-                if (width <= p->width)
-                    break;
-                gtk_label_set_max_width_chars(GTK_LABEL(a->user), chars);
-            }
+            fit_user(a->user, rows[i], p->width);
         }
         previous = TRUE;
     }
@@ -1485,6 +1602,68 @@ alba_components_preview(const Preferences *p)
     add_class(body, "dim-label");
     arrange(NULL, p, root, body);
     return root;
+}
+
+/* Adwaita and Greybird, among others, give no hover to the rows of a list
+ * or the items of an icon view, while flat buttons do have one. Draw a plain
+ * and a hovered cell with the current theme, and only where both look the
+ * same, add a subtle hover. A theme or a gtk.css rule that has one wins. */
+static gboolean
+cell_has_hover(GtkWidget *view)
+{
+    enum { SIZE = 8 };
+    g_object_ref_sink(view);
+    GtkStyleContext *style = gtk_widget_get_style_context(view);
+    cairo_surface_t *cells[2];
+    for (gint i = 0; i < 2; i++) {
+        cells[i] = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, SIZE, SIZE);
+        cairo_t *cr = cairo_create(cells[i]);
+        gtk_style_context_save(style);
+        gtk_style_context_add_class(style, GTK_STYLE_CLASS_CELL);
+        gtk_style_context_set_state(style, i ? GTK_STATE_FLAG_PRELIGHT : GTK_STATE_FLAG_NORMAL);
+        gtk_render_background(style, cr, 0, 0, SIZE, SIZE);
+        gtk_render_frame(style, cr, 0, 0, SIZE, SIZE);
+        gtk_style_context_restore(style);
+        cairo_destroy(cr);
+        cairo_surface_flush(cells[i]);
+    }
+    gboolean differs = memcmp(cairo_image_surface_get_data(cells[0]), cairo_image_surface_get_data(cells[1]),
+                              (gsize)cairo_image_surface_get_stride(cells[0]) * SIZE) != 0;
+    cairo_surface_destroy(cells[0]);
+    cairo_surface_destroy(cells[1]);
+    gtk_widget_destroy(view);
+    g_object_unref(view);
+    return differs;
+}
+
+/* Checked when opening, only after the theme or its dark variant changes. */
+static void
+update_hover(Alba *a, GdkScreen *screen)
+{
+    g_autofree gchar *theme = NULL;
+    gboolean dark = FALSE;
+    g_object_get(gtk_settings_get_for_screen(screen), "gtk-theme-name", &theme,
+                 "gtk-application-prefer-dark-theme", &dark, NULL);
+    g_autofree gchar *key = g_strconcat(theme ? theme : "", dark ? ":dark" : "", NULL);
+    if (g_strcmp0(key, a->hover_theme) == 0)
+        return;
+    g_free(a->hover_theme);
+    a->hover_theme = g_steal_pointer(&key);
+    g_autoptr(GString) rules = g_string_new(NULL);
+    if (!cell_has_hover(gtk_icon_view_new()))
+        g_string_append(rules, "#alba iconview.cell:hover:not(:selected)");
+    if (!cell_has_hover(gtk_tree_view_new()))
+        g_string_append_printf(rules, "%s#alba treeview.cell:hover:not(:selected)", rules->len ? ", " : "");
+    if (rules->len)
+        g_string_append(rules, " { background-color: alpha(currentColor, 0.08); }");
+    if (!a->hover && !rules->len)
+        return;
+    if (!a->hover) {
+        a->hover = gtk_css_provider_new();
+        gtk_style_context_add_provider_for_screen(screen, GTK_STYLE_PROVIDER(a->hover),
+                                                 GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    }
+    gtk_css_provider_load_from_data(a->hover, rules->str, -1, NULL);
 }
 
 static void
@@ -1578,6 +1757,26 @@ layout(Alba *a)
     build_nav(a, compact);
 }
 
+/* For a new width, height or compact sidebar. Widgets, models and pages stay. */
+void
+alba_resize(Alba *a)
+{
+    if (!a->window)
+        return;
+    if (a->user) {
+        GtkWidget *root = gtk_bin_get_child(GTK_BIN(a->window));
+        GtkWidget *bar = a->user;
+        while (gtk_widget_get_parent(bar) != root)
+            bar = gtk_widget_get_parent(bar);
+        fit_user(a->user, bar, a->prefs.width);
+    }
+    if (gtk_widget_get_visible(a->window)) {
+        /* Reopen to place it again next to the panel at the new size. */
+        alba_close(a);
+        alba_open(a);
+    }
+}
+
 /* All source arrays, row pointers and button data belong to this catalog.
  * Detach the views before dropping those pointers, even while hidden. */
 static void
@@ -1664,6 +1863,7 @@ alba_open(Alba *a)
     }
     if (a->channel && a->lists_dirty)
         alba_sync_lists(a);
+    update_hover(a, gtk_widget_get_screen(a->button));
     gboolean can_configure = a->channel && !xfce_panel_plugin_get_locked(a->plugin);
     if (a->window && a->can_configure != can_configure)
         alba_destroy_menu(a);

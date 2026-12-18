@@ -37,7 +37,8 @@ typedef struct {
     GQueue icon_views;
     GPtrArray *recent_apps, *matches;
     GPtrArray *flow_apps; /* borrowed, at most one populated applications grid */
-    GtkCssProvider *style;
+    GtkCssProvider *style, *hover;
+    gchar *hover_theme; /* theme the hover fallback was chosen for */
 } Alba;
 
 enum { APP, ICON, TEXT, STAR, TIP, N_COLS };
@@ -67,4 +68,5 @@ void alba_open(Alba *a);
 void alba_close(Alba *a);
 void alba_refresh(Alba *a);
 void alba_destroy_menu(Alba *a);
+void alba_resize(Alba *a);
 void alba_schedule_reload(gpointer data);

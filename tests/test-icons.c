@@ -116,9 +116,64 @@ same_as_gtk(gconstpointer data)
         cairo_surface_destroy(a);
         cairo_surface_destroy(b);
     }
+    /* Themed icons keep GTK's own painting path. */
+    g_autoptr(GIcon) themed = g_themed_icon_new("alba-available-icon");
+    for (guint pass = 0; pass < 2; pass++) {
+        cairo_surface_t *a = draw(stock, themed, FALSE);
+        cairo_surface_t *b = draw(cell, themed, FALSE);
+        gint bytes = cairo_image_surface_get_stride(a) * cairo_image_surface_get_height(a);
+        g_assert_cmpmem(cairo_image_surface_get_data(a), bytes, cairo_image_surface_get_data(b), bytes);
+        cairo_surface_destroy(a);
+        cairo_surface_destroy(b);
+    }
     if (data)
         gtk_style_context_remove_provider(style, GTK_STYLE_PROVIDER(effects));
     alba_clear_file_icons(window);
+}
+
+enum { MANY = 40 };
+
+static GtkIconInfo *
+lookup(const gchar *name)
+{
+    GtkIconTheme *theme = gtk_icon_theme_get_for_screen(gtk_widget_get_screen(window));
+    g_autoptr(GIcon) icon = g_themed_icon_new(name);
+    return gtk_icon_theme_lookup_by_gicon_for_scale(theme, icon, 32, gtk_widget_get_scale_factor(window),
+        GTK_ICON_LOOKUP_USE_BUILTIN | GTK_ICON_LOOKUP_FORCE_SIZE | GTK_ICON_LOOKUP_DIR_LTR);
+}
+
+/* GtkIconTheme keeps only 32 unused lookups. Push other icons through it. */
+static void
+churn(void)
+{
+    for (guint i = 0; i < MANY; i++) {
+        g_autofree gchar *name = g_strdup_printf("alba-other-%u", i);
+        g_autoptr(GtkIconInfo) info = lookup(name);
+        g_assert_nonnull(info);
+    }
+}
+
+static void
+themed_lifetime(void)
+{
+    g_autoptr(GtkCellRenderer) cell = g_object_ref_sink(alba_icon_cell(GTK_ICON_SIZE_DND, 6, 3));
+    for (guint i = 0; i < MANY; i++) {
+        g_autofree gchar *name = g_strdup_printf("alba-many-%u", i);
+        g_autoptr(GIcon) icon = g_themed_icon_new(name);
+        cairo_surface_destroy(draw(cell, icon, FALSE));
+    }
+    /* Painting more than 32 icons keeps each GtkIconInfo, with its pixbuf,
+     * answering GTK's next lookup of the first one from its cache. */
+    GtkIconInfo *first = lookup("alba-many-0");
+    g_assert_nonnull(first);
+    g_object_add_weak_pointer(G_OBJECT(first), (gpointer *)&first);
+    g_object_unref(first);
+    churn();
+    g_assert_nonnull(first);
+    /* Nothing is kept after a theme or scale change clears the cache. */
+    alba_clear_file_icons(window);
+    churn();
+    g_assert_null(first);
 }
 
 static void
@@ -248,6 +303,12 @@ main(int argc, char **argv)
     g_assert_cmpint(g_mkdir_with_parents(theme_dir, 0700), ==, 0);
     g_assert_cmpint(g_mkdir_with_parents(actions_dir, 0700), ==, 0);
     save_png("AlbaTest/48x48/apps/alba-available-icon.png");
+    for (guint i = 0; i < MANY; i++) {
+        g_autofree gchar *many = g_strdup_printf("AlbaTest/48x48/apps/alba-many-%u.png", i);
+        g_autofree gchar *other = g_strdup_printf("AlbaTest/48x48/apps/alba-other-%u.png", i);
+        save_png(many);
+        save_png(other);
+    }
     /* Register a real temporary icon theme. Without index.theme GTK may
      * silently fall back to the host theme, making these assertions test
      * whichever icons happen to be installed on the developer's machine. */
@@ -286,6 +347,7 @@ main(int argc, char **argv)
     g_test_add_data_func("/icons/gtk", NULL, same_as_gtk);
     g_test_add_data_func("/icons/css", "dim", same_as_gtk);
     g_test_add_func("/icons/files", file_lifetime);
+    g_test_add_func("/icons/themed", themed_lifetime);
     g_test_add_func("/icons/resolution", resolution);
     g_test_add_func("/icons/navigation", navigation);
     gint status = g_test_run();
@@ -295,6 +357,12 @@ main(int argc, char **argv)
     g_autofree gchar *palette_path = g_build_filename(actions_dir, "palette-symbolic.svg", NULL);
     g_autofree gchar *index_path = g_build_filename(directory, "AlbaTest", "index.theme", NULL);
     g_remove(path);
+    for (guint i = 0; i < MANY; i++) {
+        g_autofree gchar *many = g_strdup_printf("%s/alba-many-%u.png", theme_dir, i);
+        g_autofree gchar *other = g_strdup_printf("%s/alba-other-%u.png", theme_dir, i);
+        g_remove(many);
+        g_remove(other);
+    }
     g_remove(mono_path);
     g_remove(palette_path);
     g_remove(index_path);

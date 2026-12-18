@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 #include "alba.h"
 #include <libintl.h>
+#include <string.h>
 
 static void construct(XfcePanelPlugin *plugin);
 XFCE_PANEL_PLUGIN_REGISTER(construct)
@@ -156,17 +157,53 @@ mode_changed(XfcePanelPlugin *plugin, XfcePanelPluginMode mode, Alba *a)
     alba_update_button(a);
 }
 
+/* Options that never require building the menu again. The size and the
+ * compact sidebar are applied by layout() on every opening, the first page
+ * when opening, and the others belong to the panel button. */
+static gboolean
+keeps_menu(OptionId id)
+{
+    switch (id) {
+    case WIDTH: case HEIGHT: case COMPACT: case START:
+    case MODE: case AUTOMATIC: case SIZE: case PADDING: case GAP:
+        return TRUE;
+    default:
+        return FALSE;
+    }
+}
+
 static gboolean
 apply_settings(gpointer data)
 {
     Alba *a = data;
     a->settings_id = 0;
     gboolean open = a->window && gtk_widget_get_visible(a->window);
-    alba_destroy_menu(a);
+    gint before[N_OPTIONS];
+    for (guint i = 0; i < N_OPTIONS; i++)
+        before[i] = *alba_value(&a->prefs, i);
+    Placement placement = a->prefs.placement;
+    gboolean rebuild = FALSE, resize = FALSE;
+    /* Models, favorites and history are compared and refreshed by the load.
+     * Any option that changes them also rebuilds the menu below. */
     alba_settings_load(a);
+    for (guint i = 0; i < N_OPTIONS; i++) {
+        if (*alba_value(&a->prefs, i) == before[i])
+            continue;
+        if (!keeps_menu(i))
+            rebuild = TRUE;
+        else if (i == WIDTH || i == HEIGHT || i == COMPACT)
+            resize = TRUE;
+    }
+    if (memcmp(&placement, &a->prefs.placement, sizeof placement))
+        rebuild = TRUE;
     alba_update_button(a);
-    if (open)
-        alba_open(a);
+    if (rebuild) {
+        alba_destroy_menu(a);
+        if (open)
+            alba_open(a);
+    } else if (resize) {
+        alba_resize(a);
+    }
     return G_SOURCE_REMOVE;
 }
 
@@ -261,6 +298,12 @@ release(XfcePanelPlugin *plugin, Alba *a)
                                                      GTK_STYLE_PROVIDER(a->style));
         g_object_unref(a->style);
     }
+    if (a->hover) {
+        gtk_style_context_remove_provider_for_screen(gtk_widget_get_screen(GTK_WIDGET(plugin)),
+                                                     GTK_STYLE_PROVIDER(a->hover));
+        g_object_unref(a->hover);
+    }
+    g_free(a->hover_theme);
     if (a->channel) {
         g_signal_handlers_disconnect_by_data(a->channel, a);
         g_object_unref(a->channel);

@@ -119,14 +119,21 @@ alba_nav_icon(const gchar *name, gint pixels)
     return image;
 }
 
-/* GTK already caches themed lookups. Absolute paths take a different path:
- * a GFileIcon can be decoded again on every paint. Keep only recently painted
- * files in a per-window LRU, shared by lists, favorites and category views. */
+/* Absolute paths take a different path from themed names: a GFileIcon can
+ * be decoded again on every paint. GtkIconTheme keeps only its 32 most
+ * recently used themed lookups alive, and a grid can show more than that, so
+ * every repaint would load and rasterize each icon again. Keep a per-window
+ * LRU of recently painted icons, shared by lists, favorites and category
+ * views: decoded files, and a reference to each themed GtkIconInfo so GTK's
+ * own lookup is answered from its cache with the pixbuf already loaded.
+ * Themed icons are still painted by GtkCellRendererPixbuf with its own
+ * lookup, so CSS icon styles, palettes and effects are unchanged. */
 enum { MAX_FILES = 96, MAX_BYTES = 1024 * 1024 };
 typedef struct {
     GIcon *file;
-    gint size, scale;
-    GdkPixbuf *pixels;
+    gint size, scale, flags;
+    GdkPixbuf *pixels; /* GFileIcon */
+    GtkIconInfo *info; /* GThemedIcon */
     gsize bytes;
 } FileIcon;
 
@@ -141,7 +148,8 @@ file_free(gpointer data)
 {
     FileIcon *item = data;
     g_object_unref(item->file);
-    g_object_unref(item->pixels);
+    g_clear_object(&item->pixels);
+    g_clear_object(&item->info);
     g_free(item);
 }
 
@@ -160,20 +168,43 @@ alba_clear_file_icons(GtkWidget *window)
     g_object_set_data(G_OBJECT(window), "alba-file-cache", NULL);
 }
 
-static GdkPixbuf *
-file_pixels(FileCache *cache, GtkWidget *widget, GIcon *file, gint size)
+static FileIcon *
+cached(FileCache *cache, GIcon *icon, gint size, gint scale, gint flags)
 {
-    gint scale = gtk_widget_get_scale_factor(widget);
     for (GList *l = cache->recent.head; l; l = l->next) {
         FileIcon *item = l->data;
-        if (item->size == size && item->scale == scale && g_icon_equal(item->file, file)) {
+        if (item->size == size && item->scale == scale && item->flags == flags &&
+            g_icon_equal(item->file, icon)) {
             if (l != cache->recent.head) {
                 g_queue_unlink(&cache->recent, l);
                 g_queue_push_head_link(&cache->recent, l);
             }
-            return item->pixels;
+            return item;
         }
     }
+    return NULL;
+}
+
+static void
+remember(FileCache *cache, FileIcon *item)
+{
+    while (cache->recent.length && (cache->recent.length >= MAX_FILES ||
+                                    cache->bytes + item->bytes > MAX_BYTES)) {
+        FileIcon *last = g_queue_pop_tail(&cache->recent);
+        cache->bytes -= last->bytes;
+        file_free(last);
+    }
+    g_queue_push_head(&cache->recent, item);
+    cache->bytes += item->bytes;
+}
+
+static GdkPixbuf *
+file_pixels(FileCache *cache, GtkWidget *widget, GIcon *file, gint size)
+{
+    gint scale = gtk_widget_get_scale_factor(widget);
+    FileIcon *hit = cached(cache, file, size, scale, 0);
+    if (hit)
+        return hit->pixels;
 
     GtkIconTheme *theme = gtk_icon_theme_get_for_screen(gtk_widget_get_screen(widget));
     g_autoptr(GtkIconInfo) info = gtk_icon_theme_lookup_by_gicon_for_scale(theme, file, size, scale,
@@ -186,16 +217,45 @@ file_pixels(FileCache *cache, GtkWidget *widget, GIcon *file, gint size)
     gsize bytes = (gsize)gdk_pixbuf_get_rowstride(pixels) * gdk_pixbuf_get_height(pixels);
     if (bytes > MAX_BYTES)
         return NULL;
-    while (cache->recent.length >= MAX_FILES || cache->bytes + bytes > MAX_BYTES) {
-        FileIcon *last = g_queue_pop_tail(&cache->recent);
-        cache->bytes -= last->bytes;
-        file_free(last);
-    }
-    FileIcon *item = g_new(FileIcon, 1);
-    *item = (FileIcon){ g_object_ref(file), size, scale, g_steal_pointer(&pixels), bytes };
-    g_queue_push_head(&cache->recent, item);
-    cache->bytes += bytes;
+    FileIcon *item = g_new0(FileIcon, 1);
+    *item = (FileIcon){ .file = g_object_ref(file), .size = size, .scale = scale,
+                        .pixels = g_steal_pointer(&pixels), .bytes = bytes };
+    remember(cache, item);
     return item->pixels;
+}
+
+/* Use exactly the lookup GtkCellRendererPixbuf makes for an unstyled view:
+ * forced stock size, builtin icons and the widget direction. If a theme
+ * requests another icon style, GTK's key differs and it loads as before. */
+static void
+keep_themed(FileCache *cache, GtkWidget *widget, GIcon *icon, gint size)
+{
+    gint scale = gtk_widget_get_scale_factor(widget);
+    gint flags = GTK_ICON_LOOKUP_USE_BUILTIN | GTK_ICON_LOOKUP_FORCE_SIZE |
+        (gtk_widget_get_direction(widget) == GTK_TEXT_DIR_RTL ? GTK_ICON_LOOKUP_DIR_RTL
+                                                              : GTK_ICON_LOOKUP_DIR_LTR);
+    if (cached(cache, icon, size, scale, flags))
+        return;
+    GtkIconTheme *theme = gtk_icon_theme_get_for_screen(gtk_widget_get_screen(widget));
+    GtkIconInfo *info = gtk_icon_theme_lookup_by_gicon_for_scale(theme, icon, size, scale, flags);
+    if (!info)
+        return;
+    /* Symbolic variants are recolored per palette by GTK and loaded on
+     * demand. Count one image of that size against the memory limit. */
+    gsize bytes = (gsize)size * size * scale * scale * 4;
+    if (!gtk_icon_info_is_symbolic(info)) {
+        g_autoptr(GdkPixbuf) pixels = gtk_icon_info_load_icon(info, NULL);
+        if (pixels)
+            bytes = (gsize)gdk_pixbuf_get_rowstride(pixels) * gdk_pixbuf_get_height(pixels);
+    }
+    if (bytes > MAX_BYTES) {
+        g_object_unref(info);
+        return;
+    }
+    FileIcon *item = g_new0(FileIcon, 1);
+    *item = (FileIcon){ .file = g_object_ref(icon), .size = size, .scale = scale, .flags = flags,
+                        .info = info, .bytes = bytes };
+    remember(cache, item);
 }
 
 typedef struct {
@@ -218,13 +278,18 @@ draw_cell(GtkCellRenderer *cell, cairo_t *cr, GtkWidget *widget, const GdkRectan
     g_object_get(cell, "gicon", &icon, NULL);
     AlbaIconCell *self = (AlbaIconCell *)cell;
     GtkCellRendererClass *parent = GTK_CELL_RENDERER_CLASS(alba_icon_cell_parent_class);
-    if (self->pixels && G_IS_FILE_ICON(icon)) {
+    FileCache *cache = NULL;
+    if (self->pixels && (G_IS_FILE_ICON(icon) || G_IS_THEMED_ICON(icon))) {
         GObject *window = G_OBJECT(gtk_widget_get_toplevel(widget));
-        FileCache *cache = g_object_get_data(window, "alba-file-cache");
+        cache = g_object_get_data(window, "alba-file-cache");
         if (!cache) {
             cache = g_new0(FileCache, 1);
             g_object_set_data_full(window, "alba-file-cache", cache, cache_free);
         }
+    }
+    if (cache && G_IS_THEMED_ICON(icon))
+        keep_themed(cache, widget, icon, self->pixels);
+    if (cache && G_IS_FILE_ICON(icon)) {
         GdkPixbuf *pixels = file_pixels(cache, widget, icon, self->pixels);
         if (pixels) {
             /* Passing the physical pixbuf as GIcon preserves HiDPI and GTK's
