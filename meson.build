@@ -18,11 +18,18 @@ config.set_quoted('VERSION', meson.project_version())
 configure_file(output: 'config.h', configuration: config)
 add_project_arguments('-Wformat=2', '-Wno-unused-parameter', language: 'c')
 
+cc = meson.get_compiler('c')
 inc = include_directories('src')
 core = static_library('alba-core', 'src/ranking.c', 'src/catalog.c', 'src/options.c',
-                      dependencies: [gio, garcon], pic: true)
-shared_module('albamenu', 'src/plugin.c', 'src/menu.c', 'src/icons.c', 'src/models.c', 'src/settings.c',
+                      dependencies: [gio, garcon], pic: true, gnu_symbol_visibility: 'hidden')
+shared_module('albamenu', 'src/plugin.c', 'src/menu.c', 'src/widgets.c', 'src/views.c', 'src/home.c',
+              'src/pages.c', 'src/keys.c', 'src/components.c', 'src/files.c', 'src/icons.c', 'src/models.c',
+              'src/settings.c',
               link_with: core, dependencies: [gtk, panel, exo, garcon, xfconf, gio, layer],
+              gnu_symbol_visibility: 'hidden',
+              # A module may link with undefined symbols and fail only when the
+              # panel loads it. Resolve them now.
+              link_args: cc.get_supported_link_arguments('-Wl,-z,defs'),
               install: true, install_dir: get_option('libdir') / 'xfce4/panel/plugins')
 install_data('data/albamenu.desktop',
              install_dir: get_option('datadir') / 'xfce4/panel/plugins')

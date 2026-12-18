@@ -108,11 +108,11 @@ La primera vez se muestran las favoritas predeterminadas disponibles en el siste
 | Minimalista | Todas | Ocultas | Lista |
 
 - **Apariencia → Perfil de rendimiento** afecta a todas las cuadrículas y a los accesos de Inicio de esta instancia. **Ligero** reutiliza celdas y es el valor inicial al crear una instancia o restablecer las preferencias. **Personalización avanzada** ofrece botones, iconos y textos con selectores CSS propios. Guardá y volvé a abrir el menú para cambiar de perfil. Consultá [THEMING.md](THEMING.md) para ver ejemplos.
-- Inicio combina favoritas en cuadrícula y un resumen de hasta tres recientes. Si no hay recientes, ofrece otras aplicaciones. **Ver todas** abre la lista completa correspondiente. Las búsquedas y Recientes siempre usan la lista. Las descripciones se aplican a las listas de resultados y el contador a su cabecera, también en la cuadrícula.
+- Inicio combina favoritas en cuadrícula, o en lista si así lo elegís en **Comportamiento**, y un resumen de hasta tres recientes, que también se puede ocultar. Si no hay recientes, ofrece otras aplicaciones. **Ver todas** abre la lista completa correspondiente. Las búsquedas y Recientes siempre usan la lista. Las descripciones se aplican a las listas de resultados y el contador a su cabecera, también en la cuadrícula.
 - El buscador admite posición superior o inferior. Al abrir, escribí directamente. En la cuadrícula, ↓ selecciona el primer elemento y ↑ el último. Después usá las flechas e Intro. Escribir vuelve al buscador.
-- Las categorías pueden quedar a la izquierda, a la derecha u ocultas. En este último caso, el botón junto al buscador alterna entre Inicio y Todas. Los atajos de sección siguen disponibles.
+- Las categorías pueden quedar a la izquierda, a la derecha u ocultas. En este último caso, un botón alterna entre Inicio y Todas. Va junto al buscador o, si lo elegís en **Distribución de componentes**, al pie de la lista, como en los menús clásicos: muestra «Todas las aplicaciones ›» en Inicio y «‹ Volver» en cualquier otra página. Los atajos de sección siguen disponibles.
 - El tamaño inicial es 680 × 570 píxeles lógicos, limitado por el monitor. Por debajo de 545 px de ancho, la barra lateral se compacta si los iconos están activados. Si desactivás los iconos, queda el texto. La separación regula la distancia de las cuadrículas, los accesos de Inicio y el relleno vertical de las filas. En las listas, todas las filas miden lo mismo: con las descripciones activas, una aplicación sin descripción ocupa el mismo alto que las demás.
-- **Comportamiento** permite abrir Inicio, Todas o Recientes y elegir orden manual o alfabético para las favoritas. Se ordena por el nombre completo traducido, aunque el título del mosaico sea más corto. El orden manual queda guardado. Para mover las favoritas volvé al modo manual y usá **Inicio → Editar**.
+- **Comportamiento** permite abrir Inicio, Todas o Recientes, mostrar las favoritas de Inicio en cuadrícula o en lista, ocultar las recientes de Inicio y elegir orden manual o alfabético para las favoritas. Se ordena por el nombre completo traducido, aunque el título del mosaico sea más corto. El orden manual queda guardado. Para mover las favoritas volvé al modo manual y usá **Inicio → Editar**.
 - **Distribución de componentes** reúne el buscador, la identificación del usuario y las acciones de sesión. El esquema refleja los cambios al editar. Las posiciones y el orden se conservan al cambiar de distribución en Apariencia.
 - **Avanzado** exporta el formulario actual a un INI local, importa un perfil completo de Alba o restablece los valores iniciales. El archivo incluye el texto y el nombre o ruta del icono, además de las preferencias del historial. Excluye las imágenes, la lista de favoritas y los lanzamientos. Las rutas locales deben existir en el otro equipo. Revisá el límite y la activación del historial antes de guardar.
 - **Guardar** aplica los ajustes a la instancia sin reiniciar el panel. **Cancelar** descarta también una importación o un restablecimiento. El botón tiene vista previa en vivo. El borrado inmediato del historial es irreversible.
@@ -120,15 +120,21 @@ La primera vez se muestran las favoritas predeterminadas disponibles en el siste
 ### Distribución de componentes
 
 1. En **Propiedades → Distribución de componentes**, elegí **Arriba** o **Abajo** para el buscador. Siempre está disponible para escribir al abrir el menú.
-2. Para el avatar, el nombre y cada uno de los cinco botones, elegí una posición superior o inferior (izquierda, centro o derecha), un lado del buscador u **Oculto**. Lo que colocás junto al buscador se mueve con él.
+2. Para cada elemento, elegí una posición superior o inferior (izquierda, centro o derecha), un lado del buscador, la **Columna derecha** u **Oculto**. Lo que colocás junto al buscador se mueve con él.
 3. Usá las flechas para intercambiar un elemento con el vecino del mismo grupo. La tabla mantiene sus filas en orden fijo. El esquema muestra el orden visual y reserva el centro para las aplicaciones. Representa los componentes elegidos. El menú omite acciones que faltan en el sistema y respeta el bloqueo del panel.
 4. Pulsá **Guardar**. Si ocultaste el botón de preferencias, podés volver por el menú contextual del complemento en el panel. **Restablecer distribución de componentes** recupera solo estas posiciones, orden y visibilidad, incluido el buscador superior.
 
+La **Columna derecha** aparece a la derecha del área de aplicaciones cuando tiene algún elemento visible. Lista sus elementos de arriba hacia abajo, con icono y nombre, y los separa en grupos: identidad, lugares, herramientas, sesión y preferencias. El avatar se agranda y el nombre se centra. En la columna, las flechas de la tabla mueven un elemento hacia arriba o hacia abajo.
+
+**Aplicaciones recientes** y **Archivos recientes** no abren nada: muestran su lista en el área de aplicaciones y quedan marcados mientras está abierta. Otro clic o el botón Inicio/Todas regresan a Inicio, y al volver a abrir el menú se muestra la página inicial. Aplicaciones recientes requiere el historial activado. Archivos recientes muestra la lista compartida de GTK (la misma que usan Thunar y las aplicaciones GTK), con los archivos más nuevos primero y la carpeta de cada uno; omite los marcados como privados y los locales que ya no existen, y no aparece si los recientes están desactivados en la configuración del escritorio. Intro o un clic abren el archivo con su aplicación predeterminada.
+
+Los accesos **Documentos**, **Imágenes**, **Música**, **Videos** y **Descargas** abren las carpetas del usuario (XDG) con el gestor de archivos predeterminado. Se omiten si la carpeta no está definida, no existe o es la carpeta personal. **Equipo** abre `computer:///` y necesita GVfs. **Ejecutar un programa** abre `xfce4-appfinder --collapsed`. Estos accesos empiezan ocultos y en la columna; también pueden ir en las barras.
+
 Por ejemplo, para dejar el nombre arriba y los accesos junto a un buscador inferior, elegí **Superior central** para el nombre, **Superior izquierda** para el avatar y distribuí los botones entre **Izquierda del buscador** y **Derecha del buscador**. La barra inferior desaparece al quedar vacía.
 
-Los perfiles INI nuevos usan `version=2` e incluyen las posiciones y el orden. Alba lee los perfiles de la versión 1 del parche 0003 con la disposición tradicional, conserva su posición del buscador y sus opciones de visibilidad. Un perfil incompatible o con una distribución inválida se rechaza sin modificar el formulario. Antes de volver al parche 0003 conviene conservar una copia del perfil antiguo, ya que esa versión solo reconoce el formato 1.
+Los perfiles INI nuevos usan `version=4` e incluyen las posiciones y el orden. La versión 3 agrega los accesos de la columna y la 4, los recientes, la posición del botón Inicio/Todas y las opciones de Inicio. Un perfil anterior se importa con esas opciones en su valor inicial. Alba lee los perfiles de la versión 1 del parche 0003 con la disposición tradicional, conserva su posición del buscador y sus opciones de visibilidad. Un perfil incompatible o con una distribución inválida se rechaza sin modificar el formulario. Los componentes que no figuran en la distribución guardada o importada, como los que se agreguen en versiones posteriores, toman su lugar tradicional junto a sus vecinos; lo mismo vale para sus opciones al importar perfiles de una versión anterior a la que los introdujo. Antes de volver al parche 0003 conviene conservar una copia del perfil antiguo, ya que esa versión solo reconoce el formato 1.
 
-Los archivos INI se siguen exportando en versión 2 con la opción `render-profile`. Al importar un INI v1 o v2 sin esa clave, o al detectar una instancia anterior con preferencias o listas guardadas, Alba elige **Personalización avanzada** para conservar los estilos de favoritas con `.tile`. Una instancia antigua sin datos guardados recibe el mismo valor que una nueva.
+Los archivos INI incluyen la opción `render-profile` desde la versión 2. Al importar un INI v1 o v2 sin esa clave, o al detectar una instancia anterior con preferencias o listas guardadas, Alba elige **Personalización avanzada** para conservar los estilos de favoritas con `.tile`. Una instancia antigua sin datos guardados recibe el mismo valor que una nueva.
 
 ### Botón del panel
 
@@ -156,6 +162,9 @@ Cada instancia guarda sus ajustes en el canal del panel, normalmente `xfce4-pane
 | show-avatar, show-name | Booleanos para la identificación del usuario |
 | show-folder, show-settings, show-lock, show-session | Booleanos para los cuatro accesos rápidos y de sesión |
 | show-preferences | Booleano para el botón de preferencias de Alba |
+| show-documents, show-pictures, show-music, show-videos, show-downloads, show-computer, show-run, show-recent-apps, show-recent-files | Booleanos para los accesos agregados con la columna; falsos al principio |
+| favorites-list, home-recent | Booleanos para las favoritas de Inicio en lista (falso) y la sección de recientes de Inicio (verdadero) |
+| switch-bottom | Booleano para el botón Inicio/Todas al pie de la lista (falso: junto al buscador) |
 | components | Cadena de pares `componente=posición` separados por comas. El orden de los pares define el orden dentro de cada grupo. |
 | compact, descriptions, remember | Booleanos |
 | icon, label | Nombre del icono del tema o ruta absoluta, y texto personalizado |
@@ -164,10 +173,10 @@ Cada instancia guarda sus ajustes en el canal del panel, normalmente `xfce4-pane
 | button-padding, button-gap | Enteros de 0 a 48 y de 0 a 32 píxeles respectivamente |
 | favorites, recent | Listas de identificadores de escritorio |
 
-Cada componente aparece una vez en `components`, incluso si está oculto. Los nombres corresponden a los identificadores de [THEMING.md](THEMING.md) sin el prefijo `alba-`. Si falta la propiedad o está dañada, se usa esta distribución sin cambiar las opciones `show-*` ni `search-bottom`.
+Alba escribe cada componente una vez en `components`, incluso si está oculto. Al leerla, los que faltan toman su lugar tradicional. Los nombres corresponden a los identificadores de [THEMING.md](THEMING.md) sin el prefijo `alba-`, y la columna se llama `column`. Si falta la propiedad o está dañada, se usa esta distribución sin cambiar las opciones `show-*` ni `search-bottom`.
 
 ```text
-avatar=bottom-left,user=bottom-left,home-folder=bottom-right,settings=bottom-right,lock=bottom-right,session=bottom-right,preferences=search-right
+avatar=bottom-left,user=bottom-left,home-folder=bottom-right,settings=bottom-right,lock=bottom-right,session=bottom-right,preferences=search-right,documents=column,pictures=column,music=column,videos=column,downloads=column,computer=column,run=column,recent-apps=column,recent-files=column
 ```
 
 **Recientes** está activado de forma predeterminada. Por defecto guarda hasta 12 identificadores locales de aplicaciones cuyo lanzamiento aceptó GIO. El límite se puede ajustar entre 1 y 50. Reducirlo descarta los registros más antiguos al guardar. No guarda búsquedas, documentos ni horas de uso. Desactivar la función en **Comportamiento** y guardar borra la lista y oculta Recientes. Si era la sección inicial, se abre Inicio. El botón de borrado inmediato funciona incluso si después cancelás el diálogo. El historial solo incluye las aperturas desde Alba. El programa iniciado podría fallar después de que GIO aceptó la solicitud.
@@ -182,9 +191,22 @@ El complemento usa la función de posicionamiento de ventanas de libxfce4panel 4
 
 Con un compositor compatible con layer-shell, Alba pide el foco de teclado exclusivo mientras el menú está abierto y usa una superficie transparente en ese monitor para recibir el clic exterior. Ese clic se consume al cerrar el menú. La superficie se destruye al ocultarlo. En un entorno sin esa extensión se conserva el comportamiento que ofrece el panel, con posibles diferencias en el foco y el cierre. En la prueba de Sway, el foco podía volver a la aplicación anterior sin este ajuste.
 
+## Verificación después de aplicar un parche
+
+Después de aplicar un parche, compilar, instalar y reiniciar el panel, `bash tests/check.sh` revisa en un minuto que todo esté en orden:
+
+- una compilación limpia en una carpeta temporal, con los avisos como errores, y sus pruebas unitarias;
+- que el módulo exporte solo el punto de entrada del panel;
+- el catálogo en español;
+- que `build/` esté al día y sea lo instalado, y que no haya un paquete instalado encima;
+- que el panel en ejecución use el módulo instalado y no una copia anterior;
+- restos `.orig` o `.rej` de un parche que no entró completo.
+
+No modifica `build/`. Con `bash tests/check.sh --x11` corre además la prueba gráfica de la sección siguiente. Termina con código distinto de cero si algo falló.
+
 ## Prueba gráfica reproducible en X11
 
-La prueba usa Xvfb, Xfwm4, un bus D-Bus privado y una carpeta personal temporal. Crea una entrada de escritorio que ejecuta touch y comprueba la escritura inmediata con el buscador arriba y abajo entre botones, las favoritas, el lanzamiento desde búsqueda y cuadrícula, el historial y los efectos de renombrar y retirar esa entrada tras volver a la cuadrícula. Usa un perfil independiente y lo elimina al salir. En Debian podés instalar las herramientas con `sudo apt install xvfb xauth xdotool xfwm4 dbus-daemon`.
+La prueba usa Xvfb, Xfwm4, un bus D-Bus privado y una carpeta personal temporal. Crea una entrada de escritorio que ejecuta touch y comprueba la escritura inmediata con el buscador arriba y abajo entre botones, las favoritas, el lanzamiento desde búsqueda y cuadrícula, el historial y los efectos de renombrar y retirar esa entrada tras volver a la cuadrícula. También abre Descargas desde la columna derecha y un archivo desde Archivos recientes, con el botón Inicio/Todas al pie de la lista, mediante una aplicación de prueba que solo anota lo que recibe. Usa un perfil independiente y lo elimina al salir. En Debian podés instalar las herramientas con `sudo apt install xvfb xauth xdotool xfwm4 dbus-daemon`.
 
 En CachyOS o Arch, las utilidades adicionales se instalan con `sudo pacman -S --needed xorg-server-xvfb xorg-xauth xdotool xfwm4 dbus`.
 
@@ -200,7 +222,7 @@ En equipos lentos o bajo emulación, ampliá las esperas con `env ALBA_BOOT=32 A
 ## Desarrollo
 
 - `src/plugin.c` registra el módulo externo y conecta el botón y los eventos de Xfce.
-- `src/menu.c` construye la ventana, las vistas y los controles de teclado. Usa GTK para la selección, los colores, los estados de los botones y el tema de iconos. La ventana es opaca, como la de Whisker, salvo que el tema o `gtk.css` redondeen sus esquinas o vuelvan translúcido su fondo. Así el compositor la copia en lugar de mezclarla con lo que hay debajo en cada cuadro.
+- La ventana del menú está repartida en varios archivos que comparten `src/menu-private.h`. `src/menu.c` construye, ubica, abre y cierra la ventana. `src/views.c` crea las listas, cuadrículas y botones de aplicaciones; `src/home.c`, Inicio y sus favoritas; `src/pages.c`, la navegación lateral, las páginas de resultados y la búsqueda; `src/keys.c`, el teclado; `src/components.c`, las barras y la distribución de componentes; `src/widgets.c`, las piezas básicas. El módulo solo exporta el punto de entrada del panel. Usa GTK para la selección, los colores, los estados de los botones y el tema de iconos. La ventana es opaca, como la de Whisker, salvo que el tema o `gtk.css` redondeen sus esquinas o vuelvan translúcido su fondo. Así el compositor la copia en lugar de mezclarla con lo que hay debajo en cada cuadro.
 - Las listas usan el modo de altura fija de GTK. La fila más alta del catálogo se mide una vez por catálogo y fuente, y las demás toman su altura. Así GTK no mide cada fila al cambiar de página ni con cada tecla de la búsqueda.
 - Las etiquetas fijas de la interfaz y las cuadrículas de Ligero no se vuelven a medir cuando solo cambia `:backdrop`, que GTK alterna dos veces en cada apertura. Repintan con los colores nuevos.
 - `src/models.c` crea los modelos de Todas y de cada categoría en la primera visita. Al cambiar una favorita se actualiza su fila en los modelos que la incluyen. La búsqueda y los recientes conservan como máximo una fuente temporal cada uno. Una recarga del catálogo libera los modelos antes de retirar las aplicaciones.

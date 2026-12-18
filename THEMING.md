@@ -33,12 +33,12 @@ El botón del panel está fuera de la ventana. Usá `button.alba-button` para el
 | `#alba-header`, `#alba-footer` | Contenedores históricos del buscador y de la barra inferior. Siguen usando `.bar`. |
 | `#alba-search` | Campo de búsqueda. Admite `:focus`. |
 | `#alba-search-hint` | Texto de ayuda superpuesto al campo vacío. |
-| `#alba-switch-page` | Botón que alterna entre Inicio y Todas cuando la barra lateral está oculta. |
+| `#alba-switch-page` | Botón que alterna entre Inicio y Todas cuando la barra lateral está oculta. Al pie de la lista tiene además la clase `switch-bottom`, con texto e icono. |
 | `#alba-preferences` | Botón de preferencias, si el panel permite configurarlo. |
 
 ### Barras y grupos desde el parche 0004
 
-En **Propiedades → Distribución de componentes** elegís qué aparece y en qué orden. El CSS cambia la apariencia de esos elementos. De arriba hacia abajo, el menú coloca la barra superior, el buscador si está arriba, el área de aplicaciones, el buscador si está abajo y la barra inferior. Hay un solo buscador. Las barras adicionales, sus grupos y sus separadores solo aparecen cuando tienen contenido.
+En **Propiedades → Distribución de componentes** elegís qué aparece y en qué orden. El CSS cambia la apariencia de esos elementos. De arriba hacia abajo, el menú coloca la barra superior, el buscador si está arriba, el área de aplicaciones, el buscador si está abajo y la barra inferior. La columna derecha opcional queda a la derecha del área de aplicaciones, entre las barras. Hay un solo buscador. Las barras adicionales, sus grupos y sus separadores solo aparecen cuando tienen contenido.
 
 | Selector | Elemento |
 | --- | --- |
@@ -50,6 +50,8 @@ En **Propiedades → Distribución de componentes** elegís qué aparece y en qu
 | `#alba-header`, `#alba-search-container` | Contenedor exterior y fila interior que acompañan al buscador arriba o abajo. |
 | `#alba-search-left`, `#alba-search-right` | Grupos inmediatamente a los lados del área de búsqueda y navegación. |
 | `#alba-search-field` | Superposición que contiene `#alba-search` y `#alba-search-hint`. |
+| `#alba-column`, `#alba .column` | Columna derecha, con sus elementos de arriba hacia abajo. |
+| `#alba .column-item` | Cada acceso de la columna: un botón con icono y nombre. |
 
 Con las categorías ocultas, `#alba-switch-page` sigue al campo y precede al grupo derecho. Este control de navegación queda disponible aunque ocultes todos los componentes opcionales.
 
@@ -172,8 +174,11 @@ Con el tema Adwaita, iconos de 32 px y el espaciado predeterminado, cada fila mi
 | `#alba-footer button` | Conjunto de botones de la barra inferior. |
 | `#alba-home-folder`, `#alba-settings` | Carpeta personal y configuración de XFCE. |
 | `#alba-lock`, `#alba-session` | Bloqueo de pantalla y opciones de sesión. |
+| `#alba-documents`, `#alba-pictures`, `#alba-music`, `#alba-videos`, `#alba-downloads` | Carpetas del usuario. |
+| `#alba-computer`, `#alba-run` | Equipo y Ejecutar un programa. |
+| `#alba-recent-apps`, `#alba-recent-files` | Botones de alternar de Aplicaciones y Archivos recientes. Con su página abierta están en estado `:checked`. |
 
-Algunas acciones solo aparecen si el programa correspondiente está instalado. Para dirigirte a un icono concreto podés usar, por ejemplo, `#alba-lock image`.
+Algunas acciones solo aparecen si el programa correspondiente está instalado, y las carpetas, si están definidas. Para resaltar el reciente abierto con otro estilo que el del tema: `#alba .column-item:checked { font-weight: bold; }`. Con las favoritas de Inicio en lista, `#alba-favorites` toma la forma de los accesos de Inicio: en Ligero es `treeview#alba-favorites` (admite `-AlbaQuickList-row-padding`) y en Personalización avanzada, botones `.quick`. En la columna, el avatar mide 48 px. Para juntar los accesos: `#alba .column-item { padding: 3px 8px; }`. Para dirigirte a un icono concreto podés usar, por ejemplo, `#alba-lock image`.
 
 ## Ejemplos combinables
 

@@ -18,6 +18,27 @@ xml="$XDG_CONFIG_HOME/xfce4/xfconf/xfce-perchannel-xml"
 mkdir -p "$xml" "$XDG_CONFIG_HOME/menus" "$XDG_DATA_HOME/applications" "$XDG_RUNTIME_DIR"
 chmod 700 "$XDG_RUNTIME_DIR"
 cp "$here/panel.xml" "$xml/xfce4-panel.xml"
+# A Downloads folder and a recent file for the right column, both opened
+# by a recording stand-in for their default application. NoDisplay keeps it
+# out of the catalog.
+mkdir -p "$HOME/Descargas de prueba"
+printf 'XDG_DOWNLOAD_DIR="$HOME/Descargas de prueba"\n' >"$XDG_CONFIG_HOME/user-dirs.dirs"
+printf '[Desktop Entry]\nType=Application\nName=Alba opener\nNoDisplay=true\nMimeType=inode/directory;text/plain;\nExec=/bin/sh -c '"'"'echo "$1" >"$HOME/alba-opened"'"'"' sh %%u\n' \
+    >"$XDG_DATA_HOME/applications/alba-opener.desktop"
+printf '[Default Applications]\ninode/directory=alba-opener.desktop\ntext/plain=alba-opener.desktop\n' \
+    >"$XDG_CONFIG_HOME/mimeapps.list"
+echo prueba >"$HOME/alba-reciente.txt"
+cat >"$XDG_DATA_HOME/recently-used.xbel" <<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<xbel version="1.0" xmlns:bookmark="http://www.freedesktop.org/standards/desktop-bookmarks" xmlns:mime="http://www.freedesktop.org/standards/shared-mime-info">
+  <bookmark href="file://$HOME/alba-reciente.txt" added="2026-01-01T00:00:00Z" modified="2026-01-01T00:00:00Z" visited="2026-01-01T00:00:00Z">
+    <info><metadata owner="http://freedesktop.org">
+      <mime:mime-type type="text/plain"/>
+      <bookmark:applications><bookmark:application name="Alba" exec="&apos;true %u&apos;" modified="2026-01-01T00:00:00Z" count="1"/></bookmark:applications>
+    </metadata></info>
+  </bookmark>
+</xbel>
+XML
 # Keep unrelated launchers out of the test, even if the host has a custom menu.
 cat >"$XDG_CONFIG_HOME/menus/xfce-applications.menu" <<'XML'
 <Menu>

@@ -14,13 +14,15 @@ typedef struct {
     gboolean automatic;
 } ButtonPrefs;
 
+/* Append new parts and places: settings store names, the form uses indices. */
 enum {
     PART_AVATAR, PART_USER, PART_FOLDER, PART_SETTINGS, PART_LOCK, PART_SESSION,
-    PART_PREFERENCES, N_PARTS
+    PART_PREFERENCES, PART_DOCUMENTS, PART_PICTURES, PART_MUSIC, PART_VIDEOS,
+    PART_DOWNLOADS, PART_COMPUTER, PART_RUN, PART_RECENT_APPS, PART_RECENT_FILES, N_PARTS
 };
 enum {
     TOP_LEFT, TOP_CENTER, TOP_RIGHT, BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT,
-    SEARCH_LEFT, SEARCH_RIGHT, N_PLACES
+    SEARCH_LEFT, SEARCH_RIGHT, COLUMN, N_PLACES
 };
 
 typedef struct {
@@ -39,6 +41,7 @@ typedef struct {
     gboolean descriptions, remember, compact;
     gint app_size, category_size, spacing, side, recent_limit, render_profile;
     gboolean grid, bottom, category_icons, show_count, alphabetical;
+    gboolean favorites_list, home_recent, switch_bottom;
     gboolean visible[N_PARTS];
     Placement placement;
     ButtonPrefs panel;
@@ -49,14 +52,20 @@ typedef enum {
     WIDTH, HEIGHT, TILE_SIZE, START, DESCRIPTIONS, REMEMBER, COMPACT,
     APP_SIZE, CATEGORY_SIZE, SPACING, SIDE, RECENT_LIMIT, GRID, BOTTOM,
     CATEGORY_ICONS, SHOW_COUNT, ALPHABETICAL, MODE, AUTOMATIC, SIZE, PADDING, GAP,
-    RENDER_PROFILE, FIRST_PART, N_OPTIONS = FIRST_PART + N_PARTS
+    RENDER_PROFILE, FAVORITES_LIST, HOME_RECENT, SWITCH_BOTTOM,
+    FIRST_PART, N_OPTIONS = FIRST_PART + N_PARTS
 } OptionId;
+
+/* Profiles carry a format version. Options added later name the version
+ * that introduced them: older profiles lack them and get their default. */
+#define ALBA_PROFILE_VERSION 4
 
 typedef struct {
     const gchar *key;
     gsize offset;
     gint initial, min, max;
     gboolean boolean;
+    gint since; /* first profile version with this key */
 } Option;
 
 extern const Option alba_options[N_OPTIONS];

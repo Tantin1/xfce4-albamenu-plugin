@@ -1,4 +1,9 @@
 src/menu.c
+src/views.c
+src/home.c
+src/pages.c
+src/components.c
+src/files.c
 src/models.c
 src/settings.c
 src/plugin.c

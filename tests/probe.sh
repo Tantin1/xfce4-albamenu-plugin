@@ -139,3 +139,39 @@ pause
 xdotool key Escape
 pause
 echo 'PASS No launch after removal'
+# Right column: an XDG folder opens with the default file manager, here the
+# recording stand-in from x11.sh. The search is still at the bottom and the
+# other components take their traditional places, so the column holds only
+# Downloads, at the top right of the application area.
+opened="$HOME/alba-opened"
+rm -f "$opened"
+xfconf-query -c xfce4-panel -p /plugins/plugin-1/show-downloads -n -t bool -s true
+xfconf-query -c xfce4-panel -p /plugins/plugin-1/components -n -t string -s 'downloads=column'
+pause
+xfce4-panel --plugin-event=albamenu:popup
+wait_visible
+eval "$(xdotool search --onlyvisible --name '^(Alba Menu|Menú Alba)$' getwindowgeometry --shell)"
+xdotool mousemove $((X + WIDTH - 60)) $((Y + 36)) click 1
+for _ in {1..40}; do [ -s "$opened" ] && break; sleep .25; done
+grep -Eq 'Descargas( |%20)de( |%20)prueba' "$opened"
+echo 'PASS Right column + XDG folder'
+# Recent files: the column shows them on the left, and Down and Return from
+# the search open the first with its default application, the stand-in again.
+# The Home/All button now sits below the list.
+rm -f "$opened"
+xfconf-query -c xfce4-panel -p /plugins/plugin-1/show-downloads -s false
+xfconf-query -c xfce4-panel -p /plugins/plugin-1/show-recent-files -n -t bool -s true
+xfconf-query -c xfce4-panel -p /plugins/plugin-1/switch-bottom -n -t bool -s true
+xfconf-query -c xfce4-panel -p /plugins/plugin-1/components -s 'recent-files=column'
+pause
+xfce4-panel --plugin-event=albamenu:popup
+wait_visible
+eval "$(xdotool search --onlyvisible --name '^(Alba Menu|Menú Alba)$' getwindowgeometry --shell)"
+xdotool mousemove $((X + WIDTH - 60)) $((Y + 36)) click 1
+pause
+xdotool key Down
+pause
+xdotool key Return
+for _ in {1..40}; do [ -s "$opened" ] && break; sleep .25; done
+grep -q 'alba-reciente.txt' "$opened"
+echo 'PASS Recent files + bottom switch'

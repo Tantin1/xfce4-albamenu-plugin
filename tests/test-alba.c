@@ -95,6 +95,12 @@ profile(void)
 static const gchar split[] =
     "user=top-center,session=top-right,avatar=top-left,settings=search-left,"
     "home-folder=search-left,preferences=search-right,lock=search-right";
+/* Parts added in profile versions 3 and 4, in their traditional place. */
+#define TAIL ",documents=column,pictures=column,music=column,videos=column,downloads=column," \
+             "computer=column,run=column,recent-apps=column,recent-files=column"
+static const gchar split_full[] =
+    "user=top-center,session=top-right,avatar=top-left,settings=search-left,"
+    "home-folder=search-left,preferences=search-right,lock=search-right" TAIL;
 
 static void
 placement(void)
@@ -103,7 +109,8 @@ placement(void)
     g_assert_true(alba_placement_decode(split, &layout));
     g_assert_cmpint(layout.place[PART_USER], ==, TOP_CENTER);
     g_assert_cmpint(layout.order[3], ==, PART_SETTINGS);
-    const gchar *bad[] = { NULL, "", "user=top-center",
+    const gchar *bad[] = { NULL, "", "user", "user=", "=top-left", "user=top-left,",
+        "user=top-left,user=top-right", "user=top-center,other=top-left",
         "user,user=top-left,lock=search-left,session=bottom-left,avatar=top-left,"
         "home-folder=search-right,settings=top-right" };
     for (guint i = 0; i < G_N_ELEMENTS(bad); i++)
@@ -114,7 +121,98 @@ placement(void)
         g_assert_false(alba_placement_decode(s, &layout));
     }
     g_autofree gchar *encoded = alba_placement_encode(&layout);
-    g_assert_cmpstr(encoded, ==, split);
+    g_assert_cmpstr(encoded, ==, split_full);
+    g_assert_true(alba_placement_decode(split_full, &layout));
+    g_autofree gchar *again = alba_placement_encode(&layout);
+    g_assert_cmpstr(again, ==, split_full);
+}
+
+/* The text as saved before a part existed. */
+static gchar *
+without(const gchar *text, const gchar *part)
+{
+    g_auto(GStrv) fields = g_strsplit(text, ",", -1);
+    g_autoptr(GPtrArray) kept = g_ptr_array_new();
+    for (gchar **f = fields; *f; f++)
+        if (!g_str_has_prefix(*f, part) || (*f)[strlen(part)] != '=')
+            g_ptr_array_add(kept, *f);
+    g_ptr_array_add(kept, NULL);
+    gchar *shorter = g_strjoinv(",", (gchar **)kept->pdata);
+    g_assert_cmpstr(shorter, !=, text);
+    return shorter;
+}
+
+static void
+assert_without(const gchar *text, const gchar *part, const gchar *expected)
+{
+    g_autofree gchar *shorter = without(text, part);
+    Placement layout;
+    g_assert_true(alba_placement_decode(shorter, &layout));
+    g_autofree gchar *encoded = alba_placement_encode(&layout);
+    g_assert_cmpstr(encoded, ==, expected);
+}
+
+/* Same places, and the same order within each place. */
+static void
+assert_same_layout(const Placement *a, const Placement *b)
+{
+    for (gint place = 0; place < N_PLACES; place++) {
+        gint i = 0, j = 0;
+        for (;;) {
+            while (i < N_PARTS && a->place[a->order[i]] != place)
+                i++;
+            while (j < N_PARTS && b->place[b->order[j]] != place)
+                j++;
+            if (i == N_PARTS || j == N_PARTS)
+                break;
+            g_assert_cmpint(a->order[i++], ==, b->order[j++]);
+        }
+        g_assert_true(i == N_PARTS && j == N_PARTS);
+    }
+}
+
+static void
+missing_parts(void)
+{
+    /* With the traditional layout every part returns to its slot in its place. */
+    g_autofree gchar *traditional = alba_placement_encode(&alba_traditional);
+    for (gint id = 0; id < N_PARTS; id++) {
+        g_autofree gchar *shorter = without(traditional, alba_part_names[id]);
+        Placement layout;
+        g_assert_true(alba_placement_decode(shorter, &layout));
+        assert_same_layout(&layout, &alba_traditional);
+    }
+    /* Next to a neighbor that stayed in its traditional place. */
+    assert_without("avatar=top-left,user=bottom-left,home-folder=bottom-right,settings=bottom-right,"
+                   "session=bottom-right,preferences=search-right,lock=search-left",
+                   "user",
+                   "avatar=top-left,home-folder=bottom-right,settings=bottom-right,session=bottom-right,"
+                   "preferences=search-right,lock=search-left,user=bottom-left" TAIL);
+    assert_without("avatar=top-left,user=bottom-left,home-folder=top-right,settings=bottom-right,"
+                   "lock=bottom-right,session=bottom-right,preferences=search-right",
+                   "settings",
+                   "avatar=top-left,user=bottom-left,home-folder=top-right,settings=bottom-right,"
+                   "lock=bottom-right,session=bottom-right,preferences=search-right" TAIL);
+    /* No neighbor left in its place: last. */
+    assert_without(split, "lock", "user=top-center,session=top-right,avatar=top-left,"
+                   "settings=search-left,home-folder=search-left,preferences=search-right,lock=bottom-right" TAIL);
+    /* New parts keep their slot, and missing ones join their neighbors. */
+    assert_without(split_full, "music", split_full);
+    assert_without("run=top-left,documents=column,pictures=column,videos=column", "videos",
+                   "run=top-left,documents=column,pictures=column,music=column,videos=column,"
+                   "downloads=column,computer=column,recent-apps=column,recent-files=column,"
+                   "avatar=bottom-left,user=bottom-left,home-folder=bottom-right,settings=bottom-right,"
+                   "lock=bottom-right,session=bottom-right,preferences=search-right");
+    Placement layout;
+    g_assert_true(alba_placement_decode("user=top-center", &layout));
+    g_assert_cmpint(layout.place[PART_USER], ==, TOP_CENTER);
+    g_assert_cmpint(layout.place[PART_AVATAR], ==, BOTTOM_LEFT);
+    g_assert_cmpint(layout.place[PART_PREFERENCES], ==, SEARCH_RIGHT);
+    gboolean listed[N_PARTS] = { FALSE };
+    for (gint i = 0; i < N_PARTS; i++) {
+        g_assert_false(listed[layout.order[i]]);
+        listed[layout.order[i]] = TRUE;
+    }
 }
 
 static void
@@ -147,7 +245,7 @@ component_profiles(void)
     g_autoptr(GKeyFile) file = alba_profile_export(&p);
     g_assert_true(alba_profile_import(file, &imported));
     g_autofree gchar *s = alba_placement_encode(&imported.placement);
-    g_assert_cmpstr(s, ==, split);
+    g_assert_cmpstr(s, ==, split_full);
     g_assert_false(imported.visible[PART_PREFERENCES]);
     g_assert_false(imported.visible[PART_USER]);
     alba_settings_clear(&imported);
@@ -164,10 +262,19 @@ component_profiles(void)
     alba_settings_clear(&imported);
 
     g_key_file_set_string(file, "Alba", "components", "avatar=top-center");
+    g_assert_true(alba_profile_import(file, &imported));
+    g_assert_cmpint(imported.placement.place[PART_AVATAR], ==, TOP_CENTER);
+    g_assert_cmpint(imported.placement.place[PART_LOCK], ==, BOTTOM_RIGHT);
+    alba_settings_clear(&imported);
+    g_key_file_set_string(file, "Alba", "components", "avatar=top-center,avatar=top-left");
     g_assert_false(alba_profile_import(file, &imported));
     g_key_file_remove_key(file, "Alba", "components", NULL);
     g_assert_false(alba_profile_import(file, &imported));
-    g_assert_cmpint(imported.placement.place[PART_AVATAR], ==, TOP_LEFT);
+    g_assert_cmpint(imported.placement.place[PART_AVATAR], ==, TOP_CENTER); /* untouched */
+    /* A key from version 2 is required in version 2 profiles. */
+    g_key_file_set_string(file, "Alba", "components", split);
+    g_key_file_remove_key(file, "Alba", "show-preferences", NULL);
+    g_assert_false(alba_profile_import(file, &imported));
     g_key_file_remove_key(file, "Alba", "show-preferences", NULL);
     g_key_file_set_integer(file, "Alba", "version", 1);
     g_assert_true(alba_profile_import(file, &imported));
@@ -178,7 +285,49 @@ component_profiles(void)
     g_assert_cmpint(imported.placement.place[PART_AVATAR], ==, BOTTOM_LEFT);
     g_assert_cmpint(imported.placement.place[PART_PREFERENCES], ==, SEARCH_RIGHT);
     alba_settings_clear(&imported);
+    /* Version 2: without the parts added in 3, which stay hidden in the column. */
+    g_key_file_set_integer(file, "Alba", "version", 2);
+    g_key_file_set_string(file, "Alba", "components", split);
+    g_key_file_set_boolean(file, "Alba", "show-preferences", TRUE);
+    for (gint id = PART_DOCUMENTS; id < N_PARTS; id++)
+        g_key_file_remove_key(file, "Alba", alba_options[FIRST_PART + id].key + 1, NULL);
+    g_assert_true(alba_profile_import(file, &imported));
+    for (gint id = PART_DOCUMENTS; id < N_PARTS; id++) {
+        g_assert_false(imported.visible[id]);
+        g_assert_cmpint(imported.placement.place[id], ==, COLUMN);
+    }
+    g_assert_cmpint(imported.placement.place[PART_SESSION], ==, TOP_RIGHT);
+    alba_settings_clear(&imported);
     g_key_file_set_integer(file, "Alba", "version", 3);
+    g_assert_false(alba_profile_import(file, &imported));
+    /* Version 3: with its parts, without the options of version 4. */
+    for (gint id = PART_DOCUMENTS; id <= PART_RUN; id++)
+        g_key_file_set_boolean(file, "Alba", alba_options[FIRST_PART + id].key + 1, TRUE);
+    const OptionId newer[] = { FAVORITES_LIST, HOME_RECENT, SWITCH_BOTTOM,
+                               FIRST_PART + PART_RECENT_APPS, FIRST_PART + PART_RECENT_FILES };
+    for (guint i = 0; i < G_N_ELEMENTS(newer); i++) {
+        g_assert_cmpint(alba_options[newer[i]].since, ==, 4);
+        g_key_file_set_boolean(file, "Alba", alba_options[newer[i]].key + 1, !alba_options[newer[i]].initial);
+    }
+    g_assert_true(alba_profile_import(file, &imported));
+    g_assert_cmpint(imported.home_recent, !=, alba_options[HOME_RECENT].initial); /* present: read */
+    alba_settings_clear(&imported);
+    for (guint i = 0; i < G_N_ELEMENTS(newer); i++)
+        g_key_file_remove_key(file, "Alba", alba_options[newer[i]].key + 1, NULL);
+    g_assert_true(alba_profile_import(file, &imported));
+    g_assert_true(imported.visible[PART_RUN]);
+    g_assert_true(imported.home_recent);
+    g_assert_false(imported.favorites_list);
+    g_assert_false(imported.switch_bottom);
+    g_assert_false(imported.visible[PART_RECENT_APPS]);
+    g_assert_false(imported.visible[PART_RECENT_FILES]);
+    g_assert_cmpint(imported.placement.place[PART_RECENT_FILES], ==, COLUMN);
+    alba_settings_clear(&imported);
+    g_key_file_set_integer(file, "Alba", "version", 4);
+    g_assert_false(alba_profile_import(file, &imported));
+    g_key_file_set_integer(file, "Alba", "version", ALBA_PROFILE_VERSION + 1);
+    g_assert_false(alba_profile_import(file, &imported));
+    g_key_file_set_integer(file, "Alba", "version", 0);
     g_assert_false(alba_profile_import(file, &imported));
 }
 
@@ -233,6 +382,7 @@ main(int argc, char **argv)
     g_test_add_func("/alba/garcon", catalog);
     g_test_add_func("/alba/profile", profile);
     g_test_add_func("/alba/components/placement", placement);
+    g_test_add_func("/alba/components/missing", missing_parts);
     g_test_add_func("/alba/components/order", order);
     g_test_add_func("/alba/components/profiles", component_profiles);
     return g_test_run();

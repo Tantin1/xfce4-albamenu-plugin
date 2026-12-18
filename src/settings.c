@@ -520,6 +520,7 @@ refresh_components(GtkWidget *widget, Form *f)
             f->placement.place[id] = index;
     }
     Preferences p = draft(f);
+    gtk_widget_set_sensitive(f->input[SWITCH_BOTTOM], p.side == SIDE_HIDDEN);
     for (gint i = 0; i < N_PARTS; i++) {
         gint id = p.placement.order[i];
         for (gint side = 0; side < 2; side++) {
@@ -575,8 +576,9 @@ reset_components(GtkButton *button, Form *f)
     f->updating = TRUE;
     f->placement = alba_traditional;
     set_value(f, BOTTOM, FALSE);
+    set_value(f, SWITCH_BOTTOM, FALSE);
     for (gint i = FIRST_PART; i < N_OPTIONS; i++)
-        set_value(f, i, TRUE);
+        set_value(f, i, alba_options[i].initial);
     f->updating = FALSE;
     refresh_components(NULL, f);
 }
@@ -587,7 +589,7 @@ components_tab(GtkWidget *g, Form *f)
     const gchar *positions[] = {
         _("Top left"), _("Top center"), _("Top right"),
         _("Bottom left"), _("Bottom center"), _("Bottom right"),
-        _("Left of search"), _("Right of search"), _("Not shown"), NULL
+        _("Left of search"), _("Right of search"), _("Right column"), _("Not shown"), NULL
     };
     gtk_grid_set_row_spacing(GTK_GRID(g), 5);
     gtk_grid_set_column_spacing(GTK_GRID(g), 10);
@@ -597,15 +599,19 @@ components_tab(GtkWidget *g, Form *f)
     gtk_grid_attach(GTK_GRID(g), f->diagram, 0, 0, 3, 1);
     f->input[BOTTOM] = field(g, 1, _("Search bar"), choices((const gchar *[]){ _("Top"), _("Bottom"), NULL }));
     g_signal_connect(f->input[BOTTOM], "changed", G_CALLBACK(refresh_components), f);
+    f->input[SWITCH_BOTTOM] = field(g, 2, _("Home and All button"), choices((const gchar *[]){
+        _("Next to search"), _("Below the list"), NULL }));
+    gtk_widget_set_tooltip_text(f->input[SWITCH_BOTTOM], _("Shown when the categories are hidden."));
+    g_signal_connect(f->input[SWITCH_BOTTOM], "changed", G_CALLBACK(refresh_components), f);
     g_signal_connect(f->input[SIDE], "changed", G_CALLBACK(refresh_components), f);
     for (gint id = 0; id < N_PARTS; id++) {
         const gchar *title = alba_component_title(id);
-        GtkWidget *combo = field(g, id + 2, title, choices(positions));
+        GtkWidget *combo = field(g, id + 3, title, choices(positions));
         f->input[FIRST_PART + id] = combo;
         g_signal_connect(combo, "changed", G_CALLBACK(refresh_components), f);
         GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
         gtk_style_context_add_class(gtk_widget_get_style_context(buttons), "linked");
-        gtk_grid_attach(GTK_GRID(g), buttons, 2, id + 2, 1, 1);
+        gtk_grid_attach(GTK_GRID(g), buttons, 2, id + 3, 1, 1);
         for (gint side = 0; side < 2; side++) {
             const gchar *icon = side ? "go-next-symbolic" : "go-previous-symbolic";
             GtkWidget *b = gtk_button_new_from_icon_name(icon, GTK_ICON_SIZE_MENU);
@@ -619,9 +625,9 @@ components_tab(GtkWidget *g, Form *f)
     }
     GtkWidget *reset = gtk_button_new_with_mnemonic(_("_Reset component layout"));
     gtk_widget_set_halign(reset, GTK_ALIGN_START);
-    gtk_grid_attach(GTK_GRID(g), reset, 0, N_PARTS + 2, 3, 1);
+    gtk_grid_attach(GTK_GRID(g), reset, 0, N_PARTS + 3, 3, 1);
     g_signal_connect(reset, "clicked", G_CALLBACK(reset_components), f);
-    note(g, N_PARTS + 3, _("Arrows change the order within a position. Only installed actions appear in the menu."), FALSE);
+    note(g, N_PARTS + 4, _("Arrows change the order within a position. Only installed actions appear in the menu."), FALSE);
 }
 
 static void
@@ -691,14 +697,17 @@ behavior_tab(GtkWidget *g, Form *f)
     f->input[ALPHABETICAL] = field(g, 1, _("Favorite order"), choices((const gchar *[]){
         _("Manual"), _("Alphabetical"), NULL }));
     note(g, 2, _("Switch back to manual order to recover your arrangement."), FALSE);
-    note(g, 3, _("History"), TRUE);
-    check(f, REMEMBER, g, 4, _("_Remember applications launched from Alba"));
-    spin(f, RECENT_LIMIT, g, 5, _("Recent applications"));
-    note(g, 6, _("Only application IDs are stored. Saving a smaller limit removes the oldest entries. Turning history off clears it when you save."), FALSE);
+    f->input[FAVORITES_LIST] = field(g, 3, _("Favorites in Home"), choices((const gchar *[]){
+        _("Grid"), _("List"), NULL }));
+    check(f, HOME_RECENT, g, 4, _("Show recent applications in Home"));
+    note(g, 5, _("History"), TRUE);
+    check(f, REMEMBER, g, 6, _("_Remember applications launched from Alba"));
+    spin(f, RECENT_LIMIT, g, 7, _("Recent applications"));
+    note(g, 8, _("Only application IDs are stored. Saving a smaller limit removes the oldest entries. Turning history off clears it when you save."), FALSE);
     GtkWidget *clear = gtk_button_new_with_mnemonic(_("_Clear history now"));
     gtk_widget_set_halign(clear, GTK_ALIGN_START);
     gtk_widget_set_sensitive(clear, f->a->prefs.recent->len != 0);
-    gtk_grid_attach(GTK_GRID(g), clear, 0, 7, 2, 1);
+    gtk_grid_attach(GTK_GRID(g), clear, 0, 9, 2, 1);
     g_signal_connect(clear, "clicked", G_CALLBACK(forget), f);
     g_signal_connect(f->input[REMEMBER], "toggled", G_CALLBACK(update_form), f);
     g_signal_connect(f->input[START], "changed", G_CALLBACK(update_form), f);
