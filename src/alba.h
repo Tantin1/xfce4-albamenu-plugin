@@ -20,6 +20,9 @@ typedef struct {
     AlbaCatalog *catalog;
     guint reload_id, settings_id, lists_id;
     gboolean dirty, syncing, editing, lists_dirty, home_valid, nav_valid, compact, can_configure;
+    gint row_height;  /* tallest list row of the catalog, 0 if not measured */
+    gchar *row_font;  /* font and resolution it was measured with */
+    gboolean translucent, reshape; /* ARGB window; its style now needs the other visual */
     gint page;
     AlbaButton face;
     gdouble grid_fill;
@@ -53,6 +56,7 @@ void alba_clear_file_icons(GtkWidget *window);
 GIcon *alba_display_icon(Alba *a, AlbaApp *app);
 const gchar *alba_tile_caption(AlbaApp *app);
 gchar *alba_grid_caption(Alba *a, AlbaApp *app);
+gchar *alba_list_markup(Alba *a, AlbaApp *app);
 void alba_favorite_changed(Alba *a, AlbaApp *app);
 void alba_icons_changed(Alba *a);
 void alba_sync_lists(Alba *a);

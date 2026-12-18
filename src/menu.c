@@ -45,10 +45,67 @@ box(GtkOrientation orientation, gint spacing, gint border)
     return w;
 }
 
+/* GTK 3 measures any widget with text again when only its color changes,
+ * and the menu toggles :backdrop twice on every opening, once when shown
+ * and once when focused. Each label then resizes its whole branch of the
+ * window, and GtkIconView measures and places every item again. When only
+ * :backdrop changed and the font and opacity are the same, the layout
+ * cannot change: these widgets repaint with the new colors instead. */
+typedef struct {
+    GtkStateFlags state;
+    const gchar *font; /* interned */
+    gdouble opacity;
+} StyleMemo;
+
+static gboolean
+backdrop_only(GtkWidget *widget, StyleMemo *memo)
+{
+    GtkStyleContext *style = gtk_widget_get_style_context(widget);
+    GtkStateFlags state = gtk_widget_get_state_flags(widget);
+    PangoFontDescription *description = NULL;
+    gdouble opacity = 1;
+    gtk_style_context_get(style, gtk_style_context_get_state(style),
+                          "font", &description, "opacity", &opacity, NULL);
+    g_autofree gchar *name = description ? pango_font_description_to_string(description) : NULL;
+    g_clear_pointer(&description, pango_font_description_free);
+    const gchar *font = g_intern_string(name);
+    gboolean same = memo->font && font == memo->font && opacity == memo->opacity &&
+                    (state ^ memo->state) == GTK_STATE_FLAG_BACKDROP;
+    *memo = (StyleMemo){ state, font, opacity };
+    return same;
+}
+
+typedef struct {
+    GtkLabel parent;
+    StyleMemo memo;
+} AlbaLabel;
+typedef GtkLabelClass AlbaLabelClass;
+G_DEFINE_TYPE(AlbaLabel, alba_label, GTK_TYPE_LABEL)
+
+static void
+alba_label_style_updated(GtkWidget *widget)
+{
+    if (backdrop_only(widget, &((AlbaLabel *)widget)->memo))
+        gtk_widget_queue_draw(widget);
+    else
+        GTK_WIDGET_CLASS(alba_label_parent_class)->style_updated(widget);
+}
+
+static void
+alba_label_class_init(AlbaLabelClass *klass)
+{
+    GTK_WIDGET_CLASS(klass)->style_updated = alba_label_style_updated;
+}
+
+static void
+alba_label_init(AlbaLabel *label)
+{
+}
+
 static GtkWidget *
 label(const gchar *title, const gchar *css)
 {
-    GtkWidget *w = gtk_label_new(title);
+    GtkWidget *w = g_object_new(alba_label_get_type(), "label", title, NULL);
     gtk_label_set_xalign(GTK_LABEL(w), 0);
     if (css)
         add_class(w, css);
@@ -355,7 +412,11 @@ app_button(Alba *a, AlbaApp *app, GridKind kind)
     if (kind == FAVORITES_GRID)
         gtk_image_set_pixel_size(GTK_IMAGE(icon), a->prefs.tile_size);
     pack(line, icon, FALSE);
-    GtkWidget *name = pack(line, label(NULL, labels[kind]), TRUE);
+    /* A plain label: buttons are created and dropped by the hundred, where
+     * AlbaLabel's style check costs more than the relayout it avoids. */
+    GtkWidget *name = pack(line, gtk_label_new(NULL), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(name), 0);
+    add_class(name, labels[kind]);
     truncate_label(name);
     if (tile) {
         gtk_widget_set_size_request(b, 100, -1);
@@ -608,10 +669,7 @@ grid_click(GtkIconView *view, GdkEventButton *event, Alba *a)
 typedef struct {
     GtkIconView parent;
     GtkCellRenderer *text;
-    /* Last style that reached GtkIconView, see alba_grid_style_updated(). */
-    GtkStateFlags state;
-    gchar *font;
-    gdouble opacity;
+    StyleMemo memo; /* see alba_grid_style_updated() */
 } AlbaGrid;
 
 typedef GtkIconViewClass AlbaGridClass;
@@ -667,46 +725,19 @@ alba_grid_width_for_height(GtkWidget *widget, gint height, gint *minimum, gint *
     GTK_WIDGET_CLASS(alba_grid_parent_class)->get_preferred_width(widget, minimum, natural);
 }
 
-/* GTK 3 measures any widget with text again when only its color changes.
- * The menu toggles :backdrop twice on every opening, once when shown and
- * once when focused, and GtkIconView then measures and places every item
- * again. When only :backdrop changed and the font and opacity are the same,
- * the layout cannot change: repaint with the new colors instead. */
+/* See backdrop_only(). */
 static void
 alba_grid_style_updated(GtkWidget *widget)
 {
-    AlbaGrid *grid = (AlbaGrid *)widget;
-    GtkStyleContext *style = gtk_widget_get_style_context(widget);
-    GtkStateFlags state = gtk_widget_get_state_flags(widget);
-    PangoFontDescription *description = NULL;
-    gdouble opacity = 1;
-    gtk_style_context_get(style, gtk_style_context_get_state(style),
-                          "font", &description, "opacity", &opacity, NULL);
-    g_autofree gchar *font = description ? pango_font_description_to_string(description) : NULL;
-    g_clear_pointer(&description, pango_font_description_free);
-    gboolean backdrop_only = grid->font && font && (state ^ grid->state) == GTK_STATE_FLAG_BACKDROP &&
-                             g_str_equal(font, grid->font) && opacity == grid->opacity;
-    grid->state = state;
-    grid->opacity = opacity;
-    g_free(grid->font);
-    grid->font = g_steal_pointer(&font);
-    if (backdrop_only)
+    if (backdrop_only(widget, &((AlbaGrid *)widget)->memo))
         gtk_widget_queue_draw(widget);
     else
         GTK_WIDGET_CLASS(alba_grid_parent_class)->style_updated(widget);
 }
 
 static void
-alba_grid_finalize(GObject *object)
-{
-    g_free(((AlbaGrid *)object)->font);
-    G_OBJECT_CLASS(alba_grid_parent_class)->finalize(object);
-}
-
-static void
 alba_grid_class_init(AlbaGridClass *klass)
 {
-    G_OBJECT_CLASS(klass)->finalize = alba_grid_finalize;
     GTK_WIDGET_CLASS(klass)->size_allocate = alba_grid_size_allocate;
     GTK_WIDGET_CLASS(klass)->get_preferred_width_for_height = alba_grid_width_for_height;
     GTK_WIDGET_CLASS(klass)->style_updated = alba_grid_style_updated;
@@ -837,6 +868,53 @@ alba_quick_list_init(AlbaQuickList *list)
 {
 }
 
+/* In fixed height mode GTK sizes every row like the first one, instead of
+ * measuring all rows whenever the list gets a model: on every key typed in
+ * the search. Give each row the height of the tallest one in the catalog,
+ * measured once per catalog and font, so no name or description is cut. */
+static void
+fit_rows(Alba *a)
+{
+    if (a->row_height > 0 || !a->catalog)
+        return;
+    GtkCellRenderer *text = g_object_get_data(G_OBJECT(a->list), "alba-row-text");
+    gtk_cell_renderer_set_fixed_size(text, -1, -1);
+    gint tallest = 1;
+    for (guint i = 0; i < a->catalog->apps->len; i++) {
+        g_autofree gchar *markup = alba_list_markup(a, a->catalog->apps->pdata[i]);
+        gint height;
+        g_object_set(text, "markup", markup, NULL);
+        gtk_cell_renderer_get_preferred_height(text, a->list, NULL, &height);
+        tallest = MAX(tallest, height);
+    }
+    g_object_set(text, "markup", NULL, NULL);
+    gtk_cell_renderer_set_fixed_size(text, -1, tallest);
+    a->row_height = tallest;
+    /* Drop the row height kept for the previous font or catalog. */
+    gtk_tree_view_set_fixed_height_mode(GTK_TREE_VIEW(a->list), FALSE);
+    gtk_tree_view_set_fixed_height_mode(GTK_TREE_VIEW(a->list), TRUE);
+}
+
+/* Measure again only for another font or resolution, not on :backdrop. */
+static void
+list_style(GtkWidget *list, Alba *a)
+{
+    GtkStyleContext *style = gtk_widget_get_style_context(list);
+    PangoFontDescription *description = NULL;
+    gtk_style_context_get(style, gtk_style_context_get_state(style), "font", &description, NULL);
+    g_autofree gchar *name = description ? pango_font_description_to_string(description) : NULL;
+    g_clear_pointer(&description, pango_font_description_free);
+    g_autofree gchar *font = g_strdup_printf("%s@%g", name ? name : "",
+                                             gdk_screen_get_resolution(gtk_widget_get_screen(list)));
+    if (g_strcmp0(font, a->row_font) == 0)
+        return;
+    g_free(a->row_font);
+    a->row_font = g_steal_pointer(&font);
+    a->row_height = 0;
+    if (gtk_tree_view_get_model(GTK_TREE_VIEW(list)))
+        fit_rows(a);
+}
+
 static GtkWidget *
 new_list(Alba *a, gboolean shortcuts)
 {
@@ -879,38 +957,44 @@ new_list(Alba *a, gboolean shortcuts)
     gtk_tree_view_column_set_sizing(a->star_column, GTK_TREE_VIEW_COLUMN_FIXED);
     gtk_tree_view_column_set_fixed_width(a->star_column, 46);
     gtk_tree_view_append_column(view, a->star_column);
+    g_object_set_data(G_OBJECT(view), "alba-row-text", text);
+    gtk_tree_view_set_fixed_height_mode(view, TRUE);
+    g_signal_connect_after(view, "style-updated", G_CALLBACK(list_style), a);
     return GTK_WIDGET(view);
 }
 
 static void
 fill_flow(Alba *a, GtkWidget *grid, GPtrArray *apps, GridKind kind)
 {
-    /* The advanced profile has one results grid. Rebind existing buttons
-     * in display order, growing or shrinking only by the difference. */
+    /* The advanced profile has one results grid. Rebind its buttons in
+     * display order and hide the surplus instead of destroying it, so going
+     * from a category to All and back neither creates nor destroys hundreds
+     * of buttons. The pool never outgrows the largest page, All, and closing
+     * the menu still drops it unless All is the first page. */
     guint i = 0;
     if (kind == APPS_GRID && a->flow_apps) {
+        GPtrArray *shown = a->flow_apps;
         g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(grid));
-        for (GList *l = children; l; l = l->next) {
-            if (i == apps->len) {
-                gtk_widget_destroy(l->data);
+        for (GList *l = children; l; l = l->next, i++) {
+            if (i >= apps->len) {
+                gtk_widget_hide(l->data);
                 continue;
             }
             GtkWidget *button = gtk_bin_get_child(GTK_BIN(l->data));
-            if (apps->pdata[i] != a->flow_apps->pdata[i])
+            if (i >= shown->len || apps->pdata[i] != shown->pdata[i])
                 bind_button(a, button, g_object_get_data(G_OBJECT(button), "app-icon"),
                             g_object_get_data(G_OBJECT(button), "caption"), apps->pdata[i], kind);
-            i++;
+            gtk_widget_show(l->data);
         }
-        if (i == apps->len)
-            return;
     }
     for (; i < apps->len; i++) {
         GtkWidget *button = app_button(a, apps->pdata[i], kind);
         gtk_flow_box_insert(GTK_FLOW_BOX(grid), button, -1);
         /* One focus stop per tile. The button handles launch and CSS states. */
-        gtk_widget_set_can_focus(gtk_widget_get_parent(button), FALSE);
+        GtkWidget *child = gtk_widget_get_parent(button);
+        gtk_widget_set_can_focus(child, FALSE);
+        gtk_widget_show_all(child);
     }
-    gtk_widget_show_all(grid);
 }
 
 static void
@@ -1071,6 +1155,7 @@ fill_list(Alba *a, const gchar *title, GPtrArray *apps, gboolean recent, gboolea
         show_icon_model(a, model);
         return;
     }
+    fit_rows(a);
     if (gtk_tree_view_get_model(view) != model)
         gtk_tree_view_set_model(view, model);
     GtkTreeIter iter;
@@ -1134,10 +1219,14 @@ focus_item(GtkWidget *items, gboolean last)
     if (GTK_IS_FLOW_BOX(items)) {
         GtkFlowBoxChild *child;
         if (last) {
+            /* Skip the hidden buttons kept for reuse after the last one. */
             g_autoptr(GList) children = gtk_container_get_children(GTK_CONTAINER(items));
-            if (!children)
+            GList *l = g_list_last(children);
+            while (l && !gtk_widget_get_visible(l->data))
+                l = l->prev;
+            if (!l)
                 return FALSE;
-            child = g_list_last(children)->data;
+            child = l->data;
         } else {
             child = gtk_flow_box_get_child_at_index(GTK_FLOW_BOX(items), 0);
         }
@@ -1354,15 +1443,97 @@ hidden(GtkWidget *window, Alba *a)
     a->syncing = FALSE;
 }
 
-/* GTK 3 treats an opaque background as a solid rectangle on undecorated
- * windows, even with CSS corner radii. Drop that hint after GTK updates it
- * so the compositor uses the alpha channel from the very first buffer. */
-static void
-allow_transparency(GtkWidget *widget)
+/* The window's shape as the theme and gtk.css paint it: how far each
+ * corner is transparent along its edges, and whether any part of the
+ * background is translucent. Only four corner tiles are painted. */
+enum { CORNER_PROBE = 64 };
+typedef struct {
+    gint corner[4]; /* top-left, top-right, bottom-left, bottom-right */
+    gboolean translucent;
+} WindowShape;
+
+static guint8
+alpha_at(cairo_surface_t *tile, gint x, gint y)
 {
+    const guint8 *row = cairo_image_surface_get_data(tile) + y * cairo_image_surface_get_stride(tile);
+    return ((const guint32 *)row)[x] >> 24;
+}
+
+static void
+window_shape(GtkWidget *window, gint width, gint height, WindowShape *shape)
+{
+    GtkStyleContext *style = gtk_widget_get_style_context(window);
+    gdouble opacity = 1;
+    gtk_style_context_get(style, gtk_style_context_get_state(style), "opacity", &opacity, NULL);
+    *shape = (WindowShape){ .translucent = opacity < 1 };
+    if (shape->translucent || width < 2 * CORNER_PROBE || height < 2 * CORNER_PROBE) {
+        shape->translucent = TRUE;
+        return;
+    }
+    cairo_surface_t *tile = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, CORNER_PROBE, CORNER_PROBE);
+    for (gint c = 0; c < 4 && !shape->translucent; c++) {
+        gboolean right = c & 1, bottom = c & 2;
+        cairo_t *cr = cairo_create(tile);
+        cairo_set_operator(cr, CAIRO_OPERATOR_CLEAR);
+        cairo_paint(cr);
+        cairo_set_operator(cr, CAIRO_OPERATOR_OVER);
+        cairo_translate(cr, right ? CORNER_PROBE - width : 0, bottom ? CORNER_PROBE - height : 0);
+        gtk_render_background(style, cr, 0, 0, width, height);
+        gtk_render_frame(style, cr, 0, 0, width, height);
+        cairo_destroy(cr);
+        cairo_surface_flush(tile);
+        /* Walk both edges from the corner to the first opaque pixel. The
+         * tile's inner pixel must be opaque, or the background is not. */
+        gint edge = right ? CORNER_PROBE - 1 : 0, rim = bottom ? CORNER_PROBE - 1 : 0;
+        gint inner = CORNER_PROBE - 1 - edge, step = right ? -1 : 1, vstep = bottom ? -1 : 1;
+        gint along = 0, down = 0;
+        while (along < CORNER_PROBE && alpha_at(tile, edge + step * along, rim) < 255)
+            along++;
+        while (down < CORNER_PROBE && alpha_at(tile, edge, rim + vstep * down) < 255)
+            down++;
+        shape->corner[c] = MAX(along, down);
+        if (shape->corner[c] >= CORNER_PROBE || alpha_at(tile, inner, CORNER_PROBE - 1 - rim) < 255)
+            shape->translucent = TRUE;
+    }
+    cairo_surface_destroy(tile);
+}
+
+static gboolean
+needs_alpha(const WindowShape *shape)
+{
+    return shape->translucent || shape->corner[0] || shape->corner[1] || shape->corner[2] || shape->corner[3];
+}
+
+/* An ARGB window is composited as translucent unless it says which part is
+ * opaque. GTK 3 claims the whole rectangle even with rounded corners, so
+ * declare it without the corner squares, or nothing if the background is
+ * translucent. The compositor then skips everything under the rest. */
+static void
+apply_shape(Alba *a)
+{
+    GtkWidget *widget = a->window;
     GdkWindow *window = gtk_widget_get_window(widget);
-    if (window)
+    gint width = gtk_widget_get_allocated_width(widget), height = gtk_widget_get_allocated_height(widget);
+    WindowShape shape;
+    window_shape(widget, width > 1 ? width : a->prefs.width, height > 1 ? height : a->prefs.height, &shape);
+    gboolean argb = gdk_screen_get_rgba_visual(gtk_widget_get_screen(widget)) && needs_alpha(&shape);
+    if (argb != a->translucent)
+        a->reshape = TRUE; /* Rebuilt with the other visual on the next opening. */
+    if (!a->translucent || !window || width <= 1)
+        return;
+    if (shape.translucent) {
         gdk_window_set_opaque_region(window, NULL);
+        return;
+    }
+    cairo_rectangle_int_t whole = { 0, 0, width, height };
+    cairo_region_t *opaque = cairo_region_create_rectangle(&whole);
+    for (gint c = 0; c < 4; c++) {
+        gint r = shape.corner[c];
+        cairo_rectangle_int_t corner = { c & 1 ? width - r : 0, c & 2 ? height - r : 0, r, r };
+        cairo_region_subtract_rectangle(opaque, &corner);
+    }
+    gdk_window_set_opaque_region(window, opaque);
+    cairo_region_destroy(opaque);
 }
 
 static void
@@ -1683,15 +1854,21 @@ build_menu(Alba *a)
     g_signal_connect_swapped(a->window, "notify::scale-factor", G_CALLBACK(alba_clear_file_icons), a->window);
     g_signal_connect_object(gtk_widget_get_settings(a->window), "notify::gtk-theme-name",
                             G_CALLBACK(alba_clear_file_icons), a->window, G_CONNECT_SWAPPED);
-    if (visual) {
-        gtk_widget_set_visual(a->window, visual);
-        g_signal_connect_swapped(a->window, "realize", G_CALLBACK(allow_transparency), a->window);
-        g_signal_connect_swapped(a->window, "size-allocate", G_CALLBACK(allow_transparency), a->window);
-        g_signal_connect_swapped(a->window, "style-updated", G_CALLBACK(allow_transparency), a->window);
-    }
     gtk_widget_set_name(a->window, "alba");
     add_class(a->window, a->prefs.render_profile == ALBA_LIGHTWEIGHT
                          ? "alba-lightweight" : "alba-customizable");
+    /* Like Whisker, use an opaque window unless the theme or gtk.css round
+     * or tint it: the compositor then copies it instead of blending it over
+     * everything below on every frame. */
+    WindowShape shape;
+    window_shape(a->window, a->prefs.width, a->prefs.height, &shape);
+    a->translucent = visual && needs_alpha(&shape);
+    a->reshape = FALSE;
+    if (a->translucent)
+        gtk_widget_set_visual(a->window, visual);
+    g_signal_connect_swapped(a->window, "realize", G_CALLBACK(apply_shape), a);
+    g_signal_connect_swapped(a->window, "size-allocate", G_CALLBACK(apply_shape), a);
+    g_signal_connect_swapped(a->window, "style-updated", G_CALLBACK(apply_shape), a);
     gtk_window_set_title(GTK_WINDOW(a->window), _("Alba Menu"));
     gtk_window_set_decorated(GTK_WINDOW(a->window), FALSE);
     gtk_window_set_resizable(GTK_WINDOW(a->window), FALSE);
@@ -1783,6 +1960,7 @@ static void
 discard_content(Alba *a)
 {
     a->home_valid = FALSE;
+    a->row_height = 0;
     a->first = NULL;
     a->flow_apps = NULL;
     while (!g_queue_is_empty(&a->icon_views))
@@ -1865,7 +2043,7 @@ alba_open(Alba *a)
         alba_sync_lists(a);
     update_hover(a, gtk_widget_get_screen(a->button));
     gboolean can_configure = a->channel && !xfce_panel_plugin_get_locked(a->plugin);
-    if (a->window && a->can_configure != can_configure)
+    if (a->window && (a->can_configure != can_configure || a->reshape))
         alba_destroy_menu(a);
     a->can_configure = can_configure;
     if (!a->window)
@@ -1900,6 +2078,8 @@ alba_destroy_menu(Alba *a)
         gtk_widget_destroy(a->window);
         a->window = NULL;
         a->nav_valid = a->home_valid = FALSE;
+        a->row_height = 0;
+        g_clear_pointer(&a->row_font, g_free);
         a->first = NULL;
         a->grid = a->grid_scroll = a->switch_page = a->user = NULL;
         a->flow_apps = NULL;

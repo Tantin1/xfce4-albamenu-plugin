@@ -304,6 +304,7 @@ release(XfcePanelPlugin *plugin, Alba *a)
         g_object_unref(a->hover);
     }
     g_free(a->hover_theme);
+    g_free(a->row_font);
     if (a->channel) {
         g_signal_handlers_disconnect_by_data(a->channel, a);
         g_object_unref(a->channel);

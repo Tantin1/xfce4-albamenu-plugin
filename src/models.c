@@ -66,6 +66,14 @@ alba_new_store(void)
                               G_TYPE_STRING, G_TYPE_STRING);
 }
 
+gchar *
+alba_list_markup(Alba *a, AlbaApp *app)
+{
+    if (a->prefs.descriptions && *app->description)
+        return g_markup_printf_escaped("<b>%s</b>\n<small>%s</small>", app->name, app->description);
+    return g_markup_escape_text(app->name, -1);
+}
+
 /* A source has a single presentation for the lifetime of the menu:
  * category/All follow the view setting, recent and search are always lists.
  * Build off-view, on first use only. The hash owns the initial store ref. */
@@ -81,13 +89,7 @@ alba_model_for(Alba *a, GPtrArray *apps, gboolean grid)
     store = alba_new_store();
     for (guint i = 0; i < apps->len; i++) {
         AlbaApp *app = apps->pdata[i];
-        g_autofree gchar *markup = NULL;
-        if (grid)
-            markup = alba_grid_caption(a, app);
-        else if (a->prefs.descriptions && *app->description)
-            markup = g_markup_printf_escaped("<b>%s</b>\n<small>%s</small>", app->name, app->description);
-        else
-            markup = g_markup_escape_text(app->name, -1);
+        g_autofree gchar *markup = grid ? alba_grid_caption(a, app) : alba_list_markup(a, app);
         g_autofree gchar *tip = g_markup_printf_escaped("%s\n%s", app->name,
                                                          grid ? _("Toggle favorite with right-click or Ctrl+D")
                                                               : _("Toggle favorite with Ctrl+D"));

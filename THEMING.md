@@ -16,6 +16,8 @@ Desde el parche 0002, la caja de contenido es hija directa de la ventana. Podés
 
 Para ver el escritorio en las esquinas hace falta una superficie con canal alfa. En X11 también hace falta tener activa la composición. Si tu sesión carece de esa capacidad, conviene quitar la regla de redondeo. El menú funciona con el aspecto normal del tema.
 
+Alba crea ese canal alfa solo cuando hace falta. Al construir la ventana dibuja sus cuatro esquinas con el tema y tu `gtk.css`. Si son rectas y el fondo es opaco, usa una ventana opaca, como Whisker, y el compositor la copia sin mezclarla con lo que hay debajo. Si alguna esquina es redonda, o el fondo o `opacity` son translúcidos, usa una ventana con canal alfa. Con un fondo opaco, además, le indica al compositor que todo es opaco salvo las esquinas. Un radio de hasta 63 px se detecta por esquina; uno mayor, o un borde translúcido, se trata como fondo translúcido. Si cambiás de tema con el menú construido, la ventana se rehace con la variante que corresponda en la siguiente apertura.
+
 ## Selectores
 
 El botón del panel está fuera de la ventana. Usá `button.alba-button` para el botón real y `#alba` para el menú. Las reglas afectan a todas las instancias de Alba. Para evitar cambios en otras aplicaciones, mantené las clases genéricas como `.bar` y `.tile` dentro de `#alba`.
