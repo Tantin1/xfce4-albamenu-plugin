@@ -1,5 +1,7 @@
 # Menú Alba 0.2.0
 
+[![Paquetes](https://github.com/Tantin1/xfce4-albamenu-plugin/actions/workflows/paquetes.yml/badge.svg)](https://github.com/Tantin1/xfce4-albamenu-plugin/actions/workflows/paquetes.yml)
+
 Lanzador de aplicaciones para el panel de Xfce 4.20. Está escrito en C11 con GTK 3, Garcon, Xfconf, GIO y libxfce4panel. Incluye traducción al español e interfaz de reserva en inglés. Licencia GPL-2.0-or-later.
 
 Código, versiones y avisos de errores: <https://github.com/Tantin1/xfce4-albamenu-plugin>
@@ -7,6 +9,23 @@ Código, versiones y avisos de errores: <https://github.com/Tantin1/xfce4-albame
 [Pruebas, límites y galería de 16 capturas de la versión 0.1.0](docs/PRUEBAS.md) · [Registro de ejecución](docs/evidencia.txt)
 
 ![Inicio con el tema GTK claro](docs/capturas/01-inicio-x11.png)
+
+## Paquetes
+
+Cada versión publicada en [Releases](https://github.com/Tantin1/xfce4-albamenu-plugin/releases) trae paquetes listos. Descargá el de tu distribución y, desde la carpeta de descarga, instalalo con:
+
+| Distribución | Comando |
+| --- | --- |
+| Debian 13 | `sudo apt install ./xfce4-albamenu-plugin_0.2.0-1~debian13_amd64.deb` |
+| Ubuntu 26.04 | `sudo apt install ./xfce4-albamenu-plugin_0.2.0-1~ubuntu26.04_amd64.deb` |
+| Fedora (la versión estable más reciente) | `sudo dnf install ./xfce4-albamenu-plugin-0.2.0-1.fc*.x86_64.rpm` |
+| Arch Linux, CachyOS y derivadas | `sudo pacman -U ./xfce4-albamenu-plugin-0.2.0-1-x86_64.pkg.tar.zst` |
+
+Después ejecutá `xfce4-panel -r` y agregá Alba al panel. Debian 12 y Ubuntu 24.04 no tienen paquete: traen Xfce 4.18 y Alba necesita la biblioteca del panel 4.20.
+
+Los paquetes los arma el flujo «Paquetes» de GitHub Actions (`.github/workflows/paquetes.yml`), que compila y corre las pruebas en contenedores de cada distribución. Lo hace en cada cambio de `master`, con una versión de desarrollo como `0.2.0+git12.g0e978e8`, y deja los paquetes en la ejecución, en **Actions → Paquetes → la ejecución → Artifacts** (hace falta iniciar sesión en GitHub, y se conservan 90 días). Al publicar una versión con la etiqueta `v` más el número de `meson.build` (por ejemplo `v0.2.0`), arma los paquetes con el número limpio y los adjunta a esa versión. Las recetas están en `packaging/`: `debian/`, `xfce4-albamenu-plugin.spec` (Fedora) y `PKGBUILD` (Arch).
+
+No mezcles un paquete con una instalación hecha con `meson install`: ocupan los mismos archivos. Antes de pasar de una a otra, desinstalá la anterior.
 
 ## Compilar en CachyOS o Arch Linux
 

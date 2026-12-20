@@ -1,0 +1,8 @@
+#!/usr/bin/make -f
+# Built by .github/workflows/paquetes.yml, which copies this directory to
+# debian/ and writes debian/changelog. By hand, from the project root:
+#   cp -r packaging/debian debian, write debian/changelog, dpkg-buildpackage -b
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@ --buildsystem=meson

@@ -4,4 +4,7 @@
 /packaging/src/
 /packaging/*.pkg.tar.*
 *.pdf
-*.pdf
+# Builds by hand from packaging/ (see the Paquetes section of the README)
+/debian/
+/rpmbuild/
+/out/

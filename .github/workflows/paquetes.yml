@@ -1,0 +1,185 @@
+# Paquetes de Menú Alba para Debian 13, Ubuntu 26.04, Fedora y Arch Linux.
+#
+# - Cada push a master (y cada pull request) compila, corre las pruebas y deja
+#   los paquetes como artefactos de la ejecución (Actions → la ejecución →
+#   Artifacts), con una versión de desarrollo: 0.2.0+git12.g0e978e8.
+# - Al publicar una versión en Releases (con la etiqueta v<versión de
+#   meson.build>), arma los paquetes con la versión limpia y los adjunta.
+#
+# Debian 12 y Ubuntu 24.04 traen Xfce 4.18; Alba necesita libxfce4panel 4.20.
+name: Paquetes
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: paquetes-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'release' }}
+
+jobs:
+  deb:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Debian 13
+            image: debian:trixie
+            suffix: debian13
+          - name: Ubuntu 26.04
+            image: ubuntu:26.04
+            suffix: ubuntu26.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      DEB_BUILD_OPTIONS: noddebs
+    steps:
+      - name: Herramientas
+        run: |
+          apt-get update -q
+          apt-get install -y -q --no-install-recommends git ca-certificates dpkg-dev
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Versión
+        id: version
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          sh packaging/version.sh >> "$GITHUB_OUTPUT"
+      - name: Dependencias
+        run: |
+          cp -R packaging/debian debian
+          chmod +x debian/rules
+          apt-get build-dep -y -q .
+      - name: Paquete
+        env:
+          BASE: ${{ steps.version.outputs.base }}
+          SNAPSHOT: ${{ steps.version.outputs.snapshot }}
+          SUFFIX: ${{ matrix.suffix }}
+        run: |
+          version="$BASE${SNAPSHOT:+"+git$SNAPSHOT"}-1~$SUFFIX"
+          maintainer="$(git log -1 --format='%an <%ae>')"
+          sed -i "s|@MAINTAINER@|$maintainer|" debian/control
+          {
+            echo "xfce4-albamenu-plugin ($version) unstable; urgency=medium"
+            echo
+            echo "  * Paquete armado por GitHub Actions desde $(git rev-parse --short=7 HEAD)."
+            echo
+            echo " -- $maintainer  $(date -R)"
+          } > debian/changelog
+          dpkg-buildpackage -b -us -uc
+          mkdir -p out
+          mv ../*.deb out/
+          dpkg-deb --info out/*.deb
+          dpkg-deb --contents out/*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.suffix }}
+          path: out/*.deb
+          if-no-files-found: error
+
+  fedora:
+    name: Fedora
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - name: Herramientas
+        run: dnf -y -q install git rpm-build 'dnf-command(builddep)'
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Versión
+        id: version
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          sh packaging/version.sh >> "$GITHUB_OUTPUT"
+      - name: Dependencias
+        run: dnf -y -q builddep packaging/xfce4-albamenu-plugin.spec
+      - name: Paquete
+        env:
+          BASE: ${{ steps.version.outputs.base }}
+          SNAPSHOT: ${{ steps.version.outputs.snapshot }}
+        run: |
+          top="$PWD/rpmbuild"
+          mkdir -p "$top/SOURCES"
+          git archive --format=tar.gz --prefix=xfce4-albamenu-plugin/ \
+            -o "$top/SOURCES/xfce4-albamenu-plugin.tar.gz" HEAD
+          set -- --define "_topdir $top" --define "alba_version $BASE"
+          if [ -n "$SNAPSHOT" ]; then
+            set -- "$@" --define "alba_snapshot $SNAPSHOT"
+          fi
+          rpmbuild -bb "$@" packaging/xfce4-albamenu-plugin.spec
+          mkdir -p out
+          find "$top/RPMS" -name '*.rpm' ! -name '*debug*' -exec mv {} out/ \;
+          rpm -qip out/*.rpm
+          rpm -qlp out/*.rpm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fedora
+          path: out/*.rpm
+          if-no-files-found: error
+
+  arch:
+    name: Arch Linux
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Herramientas y dependencias
+        run: |
+          pacman -Syu --noconfirm --needed git base-devel meson ninja pkgconf gettext \
+            gtk3 glib2 garcon xfconf libxfce4util xfce4-panel exo gtk-layer-shell
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Versión
+        id: version
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          sh packaging/version.sh >> "$GITHUB_OUTPUT"
+      - name: Paquete
+        env:
+          BASE: ${{ steps.version.outputs.base }}
+          SNAPSHOT: ${{ steps.version.outputs.snapshot }}
+        run: |
+          sed -i "s/^pkgver=.*/pkgver=$BASE${SNAPSHOT:+".r$SNAPSHOT"}/" packaging/PKGBUILD
+          useradd -m builder
+          chown -R builder: .
+          su builder -c 'cd packaging && makepkg --noconfirm'
+          mkdir -p out
+          mv packaging/*.pkg.tar.* out/
+          pacman -Qip out/*.pkg.tar.*
+          pacman -Qlp out/*.pkg.tar.*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch
+          path: out/*.pkg.tar.*
+          if-no-files-found: error
+
+  release:
+    name: Adjuntar a la versión
+    if: github.event_name == 'release'
+    needs: [deb, fedora, arch]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: paquetes
+          merge-multiple: true
+      - name: Subir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          ls -l paquetes
+          gh release upload "$TAG" paquetes/* --clobber --repo "$GITHUB_REPOSITORY"

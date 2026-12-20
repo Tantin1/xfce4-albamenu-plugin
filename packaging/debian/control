@@ -1,0 +1,31 @@
+Source: xfce4-albamenu-plugin
+Section: xfce
+Priority: optional
+Maintainer: @MAINTAINER@
+Build-Depends: debhelper-compat (= 13),
+               meson,
+               ninja-build,
+               pkgconf,
+               gettext,
+               libglib2.0-dev,
+               libgtk-3-dev,
+               libgarcon-1-dev,
+               libxfconf-0-dev,
+               libxfce4panel-2.0-dev (>= 4.20),
+               libxfce4util-dev,
+               libexo-2-dev,
+               libgtk-layer-shell-dev
+Standards-Version: 4.7.0
+Homepage: https://github.com/Tantin1/xfce4-albamenu-plugin
+Rules-Requires-Root: no
+
+Package: xfce4-albamenu-plugin
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, xfce4-panel (>= 4.20)
+Recommends: exo-utils
+Suggests: xfce4-session, xfce4-settings
+Description: application launcher for the Xfce panel
+ Menú Alba is an application launcher for the Xfce 4.20 panel, on X11 and
+ Wayland. It offers favorites, recent applications and files, search,
+ categories, a configurable layout of components (including a two-column
+ menu) and theming with GTK CSS.
