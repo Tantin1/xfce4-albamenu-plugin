@@ -6,5 +6,7 @@ src/components.c
 src/files.c
 src/actions.c
 src/models.c
-src/settings.c
+src/dialog.c
+src/dialog-button.c
+src/dialog-layout.c
 src/plugin.c

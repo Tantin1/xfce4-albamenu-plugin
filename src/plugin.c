@@ -268,6 +268,7 @@ about(XfcePanelPlugin *plugin, Alba *a)
     GtkWidget *dialog = gtk_about_dialog_new();
     gtk_about_dialog_set_program_name(GTK_ABOUT_DIALOG(dialog), _("Alba Menu"));
     gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(dialog), VERSION);
+    gtk_about_dialog_set_website(GTK_ABOUT_DIALOG(dialog), PACKAGE_URL);
     gtk_about_dialog_set_logo_icon_name(GTK_ABOUT_DIALOG(dialog), ALBA_PANEL_ICON);
     gtk_about_dialog_set_license_type(GTK_ABOUT_DIALOG(dialog), GTK_LICENSE_GPL_2_0);
     gtk_about_dialog_set_comments(GTK_ABOUT_DIALOG(dialog), _("An application launcher for the Xfce panel."));

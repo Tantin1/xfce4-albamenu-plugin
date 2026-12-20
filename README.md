@@ -1,18 +1,32 @@
-# Menú Alba 0.1.0
+# Menú Alba 0.2.0
 
 Lanzador de aplicaciones para el panel de Xfce 4.20. Está escrito en C11 con GTK 3, Garcon, Xfconf, GIO y libxfce4panel. Incluye traducción al español e interfaz de reserva en inglés. Licencia GPL-2.0-or-later.
 
-[Pruebas, límites y galería de 16 capturas](docs/PRUEBAS.md) · [Registro de ejecución](docs/evidencia.txt)
+Código, versiones y avisos de errores: <https://github.com/Tantin1/xfce4-albamenu-plugin>
+
+[Pruebas, límites y galería de 16 capturas de la versión 0.1.0](docs/PRUEBAS.md) · [Registro de ejecución](docs/evidencia.txt)
 
 ![Inicio con el tema GTK claro](docs/capturas/01-inicio-x11.png)
 
 ## Compilar en CachyOS o Arch Linux
 
-Desde la carpeta donde descargaste el paquete, ejecutá estos comandos. Son compatibles con Fish y Bash.
+Descargá el código con git o el archivo de la versión desde la página **Releases** del repositorio. Estos comandos son compatibles con Fish y Bash. Con git:
 
 ```sh
-tar -xzf xfce4-albamenu-plugin-0.1.0.tar.gz
-cd xfce4-albamenu-plugin-0.1.0
+git clone https://github.com/Tantin1/xfce4-albamenu-plugin.git
+cd xfce4-albamenu-plugin
+```
+
+O, desde la carpeta donde descargaste el archivo de la versión:
+
+```sh
+tar -xzf xfce4-albamenu-plugin-0.2.0.tar.gz
+cd xfce4-albamenu-plugin-0.2.0
+```
+
+Después, en cualquiera de los dos casos:
+
+```sh
 sudo pacman -S --needed base-devel meson ninja pkgconf gettext gtk3 glib2 garcon xfconf xfce4-panel exo gtk-layer-shell
 meson setup build --prefix=/usr --libdir=lib --buildtype=release
 meson compile -C build
@@ -37,7 +51,7 @@ makepkg -s
 Si querés instalarlo, ejecutá lo siguiente en esa misma carpeta.
 
 ```sh
-sudo pacman -U ./xfce4-albamenu-plugin-0.1.0-1-x86_64.pkg.tar.zst
+sudo pacman -U ./xfce4-albamenu-plugin-0.2.0-1-x86_64.pkg.tar.zst
 ```
 
 El nombre anterior corresponde al formato habitual de makepkg. Si usás otro formato de compresión, usá el nombre que produjo el comando. Para desinstalar, quitá primero Alba del panel y ejecutá `sudo pacman -R xfce4-albamenu-plugin`.
@@ -104,7 +118,7 @@ La primera vez se muestran las favoritas predeterminadas disponibles en el siste
 
 ### Configuración y privacidad
 
-**Apariencia** permite partir de una distribución. Cada una ajusta tres valores normales. Podés modificarlos después. Una combinación distinta aparece como **Personalizada**.
+**Apariencia** permite partir de una distribución. Cada una ajusta valores normales que podés modificar después. Una combinación distinta aparece como **Personalizada**.
 
 | Distribución | Sección inicial | Categorías | Vista de Todas y categorías |
 | --- | --- | --- | --- |
@@ -112,6 +126,9 @@ La primera vez se muestran las favoritas predeterminadas disponibles en el siste
 | Clásica | Todas | Izquierda | Lista |
 | Moderna | Todas | Izquierda | Cuadrícula |
 | Minimalista | Todas | Ocultas | Lista |
+| Dos columnas | Inicio | Ocultas | Sin cambios |
+
+**Dos columnas** arma un esquema de menú clásico de dos columnas. A la izquierda, Inicio con las favoritas en lista y, al pie, el botón «Todas las aplicaciones ›», que pasa a «‹ Volver». Inicio no muestra las aplicaciones recientes, porque ya están en la columna. A la derecha, la columna reúne el avatar, el nombre, las carpetas del usuario, Archivos recientes y Aplicaciones recientes. El buscador va abajo, con la configuración, las preferencias de Alba, el bloqueo y la sesión a su derecha. El menú pasa a 550 píxeles de ancho, más proporcionado para una lista que para una cuadrícula. Además de la tabla, cambia la **Distribución de componentes** y la forma de Inicio, y oculta los componentes que no usa (Ejecutar, Vídeos y Equipo). Después podés ajustarlo: reordenar dentro de la columna lo mantiene como Dos columnas, y mover u ocultar un componente lo convierte en Personalizada. El ancho se puede ajustar sin dejar de ser Dos columnas. Al elegir otra distribución desde Dos columnas, los componentes vuelven a su lugar tradicional, las favoritas de Inicio a la cuadrícula, las recientes a Inicio y el ancho a 680 píxeles.
 
 - **Apariencia → Perfil de rendimiento** afecta a todas las cuadrículas y a los accesos de Inicio de esta instancia. **Ligero** reutiliza celdas y es el valor inicial al crear una instancia o restablecer las preferencias. **Personalización avanzada** ofrece botones, iconos y textos con selectores CSS propios. Guardá y volvé a abrir el menú para cambiar de perfil. Consultá [THEMING.md](THEMING.md) para ver ejemplos.
 - Inicio combina favoritas en cuadrícula, o en lista si así lo elegís en **Comportamiento**, y un resumen de hasta tres recientes, que también se puede ocultar. Si no hay recientes, ofrece otras aplicaciones. **Ver todas** abre la lista completa correspondiente. Las búsquedas y Recientes siempre usan la lista. Las descripciones se aplican a las listas de resultados y el contador a su cabecera, también en la cuadrícula.
@@ -119,6 +136,9 @@ La primera vez se muestran las favoritas predeterminadas disponibles en el siste
 - Las categorías pueden quedar a la izquierda, a la derecha u ocultas. En este último caso, un botón alterna entre Inicio y Todas. Va junto al buscador o, si lo elegís en **Distribución de componentes**, al pie de la lista, como en los menús clásicos: muestra «Todas las aplicaciones ›» en Inicio y «‹ Volver» en cualquier otra página. Los atajos de sección siguen disponibles.
 - El tamaño inicial es 680 × 570 píxeles lógicos, limitado por el monitor. Por debajo de 545 px de ancho, la barra lateral se compacta si los iconos están activados. Si desactivás los iconos, queda el texto. La separación regula la distancia de las cuadrículas, los accesos de Inicio y el relleno vertical de las filas. En las listas, todas las filas miden lo mismo: con las descripciones activas, una aplicación sin descripción ocupa el mismo alto que las demás.
 - **Comportamiento** permite abrir Inicio, Todas o Recientes, mostrar las favoritas de Inicio en cuadrícula o en lista, ocultar las recientes de Inicio y elegir orden manual o alfabético para las favoritas. Se ordena por el nombre completo traducido, aunque el título del mosaico sea más corto. El orden manual queda guardado. Para mover las favoritas volvé al modo manual y usá el menú contextual. **Mostrar títulos de sección en Inicio** se puede desactivar: Inicio queda con las favoritas, una línea y las recientes, sin títulos ni «Ver todo».
+- **Distribución de componentes** reúne el buscador, la identificación del usuario y las acciones de sesión. El esquema refleja los cambios al editar. Las distribuciones de Apariencia no tocan las posiciones ni el orden, salvo **Dos columnas**.
+- **Avanzado** exporta el formulario actual a un INI local, importa un perfil completo de Alba o restablece los valores iniciales. El archivo incluye el texto y el nombre o ruta del icono, además de las preferencias del historial. Excluye las imágenes, la lista de favoritas y los lanzamientos. Las rutas locales deben existir en el otro equipo. Revisá el límite y la activación del historial antes de guardar.
+- **Guardar** aplica los ajustes a la instancia sin reiniciar el panel. **Cancelar** descarta también una importación o un restablecimiento. El botón tiene vista previa en vivo. El borrado inmediato del historial es irreversible.
 
 ### Teclado entre zonas
 
@@ -146,16 +166,13 @@ Antes de esta versión, el clic derecho en la cuadrícula agregaba o quitaba la 
 
 ### Diagnóstico
 
-Con la variable `ALBA_DEBUG=1` en el entorno del panel, Alba anota en la salida de error, con los segundos transcurridos, los arrastres (qué se arrastra, qué pidió el destino y cómo terminó), los cambios de foco de la ventana, y cada apertura. Para verlos en una terminal:
+Con la variable `ALBA_DEBUG=1` en el entorno del panel, Alba anota en la salida de error, con los segundos transcurridos, los arrastres (qué se arrastra, qué pidió el destino y cómo terminó), los cambios de foco de la ventana y cada apertura. Para verlos en una terminal:
 
 ```sh
 xfce4-panel -q; ALBA_DEBUG=1 xfce4-panel &
 ```
 
 Las líneas empiezan con `alba`. Para guardarlas en un archivo mientras usás el equipo, `xfce4-panel -q; env ALBA_DEBUG=1 xfce4-panel > ~/alba-debug.log 2>&1 & disown`. Para volver a la normalidad, `xfce4-panel -r`.
-- **Distribución de componentes** reúne el buscador, la identificación del usuario y las acciones de sesión. El esquema refleja los cambios al editar. Las posiciones y el orden se conservan al cambiar de distribución en Apariencia.
-- **Avanzado** exporta el formulario actual a un INI local, importa un perfil completo de Alba o restablece los valores iniciales. El archivo incluye el texto y el nombre o ruta del icono, además de las preferencias del historial. Excluye las imágenes, la lista de favoritas y los lanzamientos. Las rutas locales deben existir en el otro equipo. Revisá el límite y la activación del historial antes de guardar.
-- **Guardar** aplica los ajustes a la instancia sin reiniciar el panel. **Cancelar** descarta también una importación o un restablecimiento. El botón tiene vista previa en vivo. El borrado inmediato del historial es irreversible.
 
 ### Distribución de componentes
 
@@ -164,7 +181,7 @@ Las líneas empiezan con `alba`. Para guardarlas en un archivo mientras usás el
 3. Usá las flechas para intercambiar un elemento con el vecino del mismo grupo. La tabla mantiene sus filas en orden fijo. El esquema muestra el orden visual y reserva el centro para las aplicaciones. Representa los componentes elegidos. El menú omite acciones que faltan en el sistema y respeta el bloqueo del panel.
 4. Pulsá **Guardar**. Si ocultaste el botón de preferencias, podés volver por el menú contextual del complemento en el panel. **Restablecer distribución de componentes** recupera solo estas posiciones, orden y visibilidad, incluido el buscador superior.
 
-La **Columna derecha** aparece a la derecha del área de aplicaciones cuando tiene algún elemento visible. Lista sus elementos de arriba hacia abajo, con icono y nombre, y los separa en grupos: identidad, lugares, herramientas, sesión y preferencias. El avatar se agranda y el nombre se centra. En la columna, las flechas de la tabla mueven un elemento hacia arriba o hacia abajo.
+La **Columna derecha** aparece a la derecha del área de aplicaciones cuando tiene algún elemento visible. Lista sus elementos de arriba hacia abajo, con icono y nombre, y los separa en grupos: identidad, lugares, herramientas, sesión y preferencias. El avatar se agranda y el nombre se centra. Para los elementos de la columna, las flechas de la tabla apuntan hacia arriba y hacia abajo, y mueven el elemento en ese sentido.
 
 **Aplicaciones recientes** y **Archivos recientes** no abren nada: muestran su lista en el área de aplicaciones y quedan marcados mientras está abierta. Otro clic o el botón Inicio/Todas regresan a Inicio, y al volver a abrir el menú se muestra la página inicial. Aplicaciones recientes requiere el historial activado. Archivos recientes muestra la lista compartida de GTK (la misma que usan Thunar y las aplicaciones GTK), con los archivos más nuevos primero y la carpeta de cada uno; omite los marcados como privados y los locales que ya no existen, y no aparece si los recientes están desactivados en la configuración del escritorio. Intro o un clic abren el archivo con su aplicación predeterminada.
 

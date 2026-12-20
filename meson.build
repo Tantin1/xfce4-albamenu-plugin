@@ -1,4 +1,4 @@
-project('xfce4-albamenu-plugin', 'c', version: '0.1.0',
+project('xfce4-albamenu-plugin', 'c', version: '0.2.0',
         meson_version: '>=0.60', default_options: ['c_std=c11', 'warning_level=2'])
 
 gtk = dependency('gtk+-3.0', version: '>=3.24')
@@ -16,6 +16,7 @@ config.set_quoted('GETTEXT_PACKAGE', domain)
 config.set_quoted('LOCALEDIR', get_option('prefix') / get_option('localedir'))
 config.set10('HAVE_LAYER_SHELL', layer.found())
 config.set_quoted('VERSION', meson.project_version())
+config.set_quoted('PACKAGE_URL', 'https://github.com/Tantin1/xfce4-albamenu-plugin')
 configure_file(output: 'config.h', configuration: config)
 add_project_arguments('-Wformat=2', '-Wno-unused-parameter', language: 'c')
 
@@ -25,7 +26,7 @@ core = static_library('alba-core', 'src/ranking.c', 'src/catalog.c', 'src/option
                       dependencies: [gio, garcon], pic: true, gnu_symbol_visibility: 'hidden')
 shared_module('albamenu', 'src/plugin.c', 'src/menu.c', 'src/widgets.c', 'src/views.c', 'src/home.c',
               'src/pages.c', 'src/keys.c', 'src/components.c', 'src/files.c', 'src/actions.c', 'src/drag.c', 'src/icons.c', 'src/models.c',
-              'src/settings.c',
+              'src/settings.c', 'src/dialog.c', 'src/dialog-button.c', 'src/dialog-layout.c',
               link_with: core, dependencies: [gtk, panel, exo, garcon, xfconf, gio, util, layer],
               gnu_symbol_visibility: 'hidden',
               # A module may link with undefined symbols and fail only when the

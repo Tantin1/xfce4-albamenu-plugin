@@ -1,9 +1,9 @@
 # Spanish translation for Alba Menu
 msgid ""
 msgstr ""
-"Project-Id-Version: xfce4-albamenu-plugin 0.1.0\n"
+"Project-Id-Version: xfce4-albamenu-plugin 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 14:28-0300\n"
+"POT-Creation-Date: 2026-12-20 11:26-0300\n"
 "PO-Revision-Date: 2026-12-14 22:03-0300\n"
 "Last-Translator: Alba contributors\n"
 "Language-Team: Spanish\n"
@@ -21,8 +21,8 @@ msgstr "No se pudo abrir la aplicación"
 msgid "This launcher is missing or is no longer available."
 msgstr "El lanzador ya no está disponible."
 
-#: src/menu.c:370 src/settings.c:836 src/plugin.c:269 src/plugin.c:341
-#: src/plugin.c:342
+#: src/menu.c:395 src/dialog.c:327 src/plugin.c:269 src/plugin.c:342
+#: src/plugin.c:343
 msgid "Alba Menu"
 msgstr "Menú Alba"
 
@@ -30,31 +30,31 @@ msgstr "Menú Alba"
 msgid "Right-click for options. Ctrl+D adds or removes the favorite."
 msgstr "Clic derecho para más opciones. Ctrl+D agrega o quita la favorita."
 
-#: src/views.c:577
+#: src/views.c:583
 msgid "Favorite"
 msgstr "Favorita"
 
-#: src/home.c:111 src/actions.c:187
+#: src/home.c:127 src/actions.c:187
 msgid "Move up"
 msgstr "Subir"
 
-#: src/home.c:111 src/actions.c:188
+#: src/home.c:127 src/actions.c:188
 msgid "Move down"
 msgstr "Bajar"
 
-#: src/home.c:111 src/actions.c:185
+#: src/home.c:127 src/actions.c:185
 msgid "Remove from favorites"
 msgstr "Quitar de favoritas"
 
-#: src/home.c:177 src/home.c:180
+#: src/home.c:193 src/home.c:196
 msgid "Favorites"
 msgstr "Favoritas"
 
-#: src/home.c:177
+#: src/home.c:193
 msgid "Done"
 msgstr "Listo"
 
-#: src/home.c:191
+#: src/home.c:207
 msgid ""
 "Right-click an app and choose Add to favorites, or select it and press "
 "Ctrl+D."
@@ -63,20 +63,20 @@ msgstr ""
 "seleccionala y presioná Ctrl+D."
 
 #. A previous draft with history disabled may have removed this row.
-#: src/home.c:211 src/pages.c:156 src/pages.c:368 src/settings.c:490
-#: src/settings.c:643 src/settings.c:696
+#: src/home.c:227 src/pages.c:156 src/pages.c:368 src/dialog.c:172
+#: src/dialog.c:185 src/dialog-layout.c:116
 msgid "Recent"
 msgstr "Recientes"
 
-#: src/home.c:211
+#: src/home.c:227
 msgid "More apps"
 msgstr "Más aplicaciones"
 
-#: src/home.c:212
+#: src/home.c:228
 msgid "See all"
 msgstr "Ver todas"
 
-#: src/pages.c:16 src/pages.c:373 src/components.c:397 src/settings.c:696
+#: src/pages.c:16 src/pages.c:373 src/components.c:397 src/dialog.c:185
 msgid "All applications"
 msgstr "Todas las aplicaciones"
 
@@ -84,11 +84,11 @@ msgstr "Todas las aplicaciones"
 msgid "Back"
 msgstr "Volver"
 
-#: src/pages.c:16 src/pages.c:154 src/settings.c:696
+#: src/pages.c:16 src/pages.c:154 src/dialog.c:185
 msgid "Home"
 msgstr "Inicio"
 
-#: src/pages.c:136 src/settings.c:659
+#: src/pages.c:136 src/dialog-layout.c:296
 msgid "Categories"
 msgstr "Categorías"
 
@@ -181,7 +181,7 @@ msgstr "Equipo"
 msgid "Run program…"
 msgstr "Ejecutar un programa…"
 
-#: src/components.c:33 src/settings.c:706
+#: src/components.c:33 src/dialog.c:195
 msgid "Recent applications"
 msgstr "Aplicaciones recientes"
 
@@ -199,7 +199,7 @@ msgstr "Buscar aplicaciones…"
 msgid "Search applications"
 msgstr "Buscar aplicaciones"
 
-#: src/components.c:389 src/settings.c:658
+#: src/components.c:389 src/dialog-layout.c:295
 msgid "Applications"
 msgstr "Aplicaciones"
 
@@ -231,364 +231,55 @@ msgstr "Agregar al panel"
 msgid "Edit launcher…"
 msgstr "Editar lanzador…"
 
-#: src/settings.c:366
-msgid "Choose an icon"
-msgstr "Elegir un icono"
-
-#: src/settings.c:367 src/settings.c:759 src/settings.c:837
-msgid "_Cancel"
-msgstr "_Cancelar"
-
-#: src/settings.c:368
-msgid "_Select"
-msgstr "_Seleccionar"
-
-#: src/settings.c:394
-msgid "Preview"
-msgstr "Vista previa"
-
-#: src/settings.c:409
-msgid "_Show"
-msgstr "_Mostrar"
-
-#: src/settings.c:410
-msgid "Icon only"
-msgstr "Solo el icono"
-
-#: src/settings.c:410
-msgid "Text only"
-msgstr "Solo texto"
-
-#: src/settings.c:410
-msgid "Icon and text"
-msgstr "Icono y texto"
-
-#: src/settings.c:411
-msgid "_Icon"
-msgstr "_Icono"
-
-#: src/settings.c:411
-msgid "_Choose icon…"
-msgstr "_Elegir icono…"
-
-#: src/settings.c:414
-msgid "Icon si_ze (px)"
-msgstr "Tama_ño del icono (px)"
-
-#: src/settings.c:415
-msgid "Automatic"
-msgstr "Automático"
-
-#: src/settings.c:415 src/settings.c:698
-msgid "Manual"
-msgstr "Manual"
-
-#: src/settings.c:420
-msgid "_Text"
-msgstr "_Texto"
-
-#: src/settings.c:423
-msgid "Side _padding (px)"
-msgstr "_Margen lateral (px)"
-
-#: src/settings.c:424
-msgid "Icon–text _gap (px)"
-msgstr "_Separación entre icono y texto (px)"
-
-#: src/settings.c:433
-msgid "_Reset panel button"
-msgstr "_Restablecer botón del panel"
-
-#: src/settings.c:464
-msgid "Opens the application list with categories on the left."
-msgstr "Abre la lista de aplicaciones con las categorías a la izquierda."
-
-#: src/settings.c:465
-msgid "Opens the application grid. Home shows your favorite tiles."
-msgstr ""
-"Abre la cuadrícula de aplicaciones. En Inicio también verás las favoritas en "
-"cuadrícula."
-
-#: src/settings.c:466
-msgid ""
-"Hides the sidebar. Use the button next to search to switch between Home and "
-"All apps."
-msgstr ""
-"Oculta la barra lateral. El botón junto al buscador permite alternar entre "
-"Inicio y Todas."
-
-#: src/settings.c:467
-msgid "Opens Home with favorites in a grid and recent applications in a list."
-msgstr ""
-"Abre Inicio con las favoritas en cuadrícula y las aplicaciones recientes en "
-"lista."
-
-#: src/settings.c:504
-msgid "Custom"
-msgstr "Personalizada"
-
-#: src/settings.c:507
-msgid ""
-"Your own combination of start page, sidebar position and application view."
-msgstr ""
-"Tu propia combinación de página inicial, posición de las categorías y vista "
-"de aplicaciones."
-
-#: src/settings.c:590
-msgid "Top left"
-msgstr "Superior izquierda"
-
-#: src/settings.c:590
-msgid "Top center"
-msgstr "Superior central"
-
-#: src/settings.c:590
-msgid "Top right"
-msgstr "Superior derecha"
-
-#: src/settings.c:591
-msgid "Bottom left"
-msgstr "Inferior izquierda"
-
-#: src/settings.c:591
-msgid "Bottom center"
-msgstr "Inferior central"
-
-#: src/settings.c:591
-msgid "Bottom right"
-msgstr "Inferior derecha"
-
-#: src/settings.c:592
-msgid "Left of search"
-msgstr "Izquierda del buscador"
-
-#: src/settings.c:592
-msgid "Right of search"
-msgstr "Derecha del buscador"
-
-#: src/settings.c:592
-msgid "Right column"
-msgstr "Columna derecha"
-
-#: src/settings.c:592
-msgid "Not shown"
-msgstr "Oculto"
-
-#: src/settings.c:600
-msgid "Search bar"
-msgstr "Buscador"
-
-#: src/settings.c:600
-msgid "Top"
-msgstr "Arriba"
-
-#: src/settings.c:600
-msgid "Bottom"
-msgstr "Abajo"
-
-#: src/settings.c:602
-msgid "Home and All button"
-msgstr "Botón Inicio y Todas"
-
-#: src/settings.c:603
-msgid "Next to search"
-msgstr "Junto al buscador"
-
-#: src/settings.c:603
-msgid "Below the list"
-msgstr "Al pie de la lista"
-
-#: src/settings.c:604
-msgid "Shown when the categories are hidden."
-msgstr "Aparece cuando las categorías están ocultas."
-
-#: src/settings.c:618
-#, c-format
-msgid "Move %s right"
-msgstr "Mover «%s» a la derecha"
-
-#: src/settings.c:618
-#, c-format
-msgid "Move %s left"
-msgstr "Mover «%s» a la izquierda"
-
-#: src/settings.c:626
-msgid "_Reset component layout"
-msgstr "_Restablecer distribución de componentes"
-
-#: src/settings.c:630
-msgid ""
-"Arrows change the order within a position. Only installed actions appear in "
-"the menu."
-msgstr ""
-"Usá las flechas para ordenar cada grupo. El menú solo muestra las acciones "
-"instaladas."
-
-#: src/settings.c:655
-msgid "_Layout"
-msgstr "_Distribución"
-
-#: src/settings.c:656
-msgid "Classic"
-msgstr "Clásica"
-
-#: src/settings.c:656
-msgid "Modern"
-msgstr "Moderna"
-
-#: src/settings.c:656
-msgid "Minimal"
-msgstr "Minimalista"
-
-#: src/settings.c:656
-msgid "Hybrid"
-msgstr "Híbrida"
-
-#: src/settings.c:658 src/settings.c:701
-msgid "List"
-msgstr "Lista"
-
-#: src/settings.c:658 src/settings.c:701
-msgid "Grid"
-msgstr "Cuadrícula"
-
-#: src/settings.c:660
-msgid "Left"
-msgstr "Izquierda"
-
-#: src/settings.c:660
-msgid "Right"
-msgstr "Derecha"
-
-#: src/settings.c:660
-msgid "Hidden"
-msgstr "Ocultas"
-
-#: src/settings.c:661
-msgid "_Rendering profile"
-msgstr "_Perfil de rendimiento"
-
-#: src/settings.c:662
-msgid "Lightweight"
-msgstr "Ligero"
-
-#: src/settings.c:662
-msgid "Advanced customization"
-msgstr "Personalización avanzada"
-
-#: src/settings.c:664
-msgid ""
-"Lightweight shares cell renderers. Advanced customization gives each tile "
-"and Home shortcut its own CSS elements."
-msgstr ""
-"Ligero reutiliza las celdas. Personalización avanzada permite aplicar CSS a "
-"cada mosaico y acceso de Inicio por separado."
-
-#: src/settings.c:665
-msgid "Size and spacing"
-msgstr "Tamaño y separación"
-
-#: src/settings.c:673
-msgid "Width"
-msgstr "Ancho"
-
-#: src/settings.c:674
-msgid "Height"
-msgstr "Alto"
-
-#: src/settings.c:675
-msgid "Width × height (px)"
-msgstr "Ancho × alto (px)"
-
-#: src/settings.c:676
-msgid "Application icons"
-msgstr "Iconos de aplicaciones"
-
-#: src/settings.c:677
-msgid "Small"
-msgstr "Pequeños"
-
-#: src/settings.c:677
-msgid "Medium"
-msgstr "Medianos"
-
-#: src/settings.c:677
-msgid "Large"
-msgstr "Grandes"
-
-#: src/settings.c:677
-msgid "Extra large"
-msgstr "Muy grandes"
-
-#: src/settings.c:678
-msgid "_Favorite icon size (px)"
-msgstr "_Tamaño de los iconos favoritos (px)"
-
-#: src/settings.c:679
-msgid "Category icons (px)"
-msgstr "Iconos de categorías (px)"
-
-#: src/settings.c:680
-msgid "Item spacing (px)"
-msgstr "Separación entre elementos (px)"
-
-#: src/settings.c:681
-msgid "Details"
-msgstr "Detalles"
-
-#: src/settings.c:682
-msgid "Show application _descriptions in lists"
-msgstr "Mostrar _descripciones en las listas"
-
-#: src/settings.c:683
-msgid "Show application count"
-msgstr "Mostrar el número de aplicaciones"
-
-#: src/settings.c:684
-msgid "Show category icons"
-msgstr "Mostrar iconos de categorías"
-
-#: src/settings.c:685
-msgid "Show only _icons in the sidebar"
-msgstr "Mostrar solo _iconos en la barra lateral"
-
-#: src/settings.c:695
+#: src/dialog.c:184
 msgid "Start _page"
 msgstr "_Página inicial"
 
-#: src/settings.c:697
+#: src/dialog.c:186
 msgid "Favorite order"
 msgstr "Orden de las favoritas"
 
-#: src/settings.c:698
+#: src/dialog.c:187 src/dialog-button.c:106
+msgid "Manual"
+msgstr "Manual"
+
+#: src/dialog.c:187
 msgid "Alphabetical"
 msgstr "Alfabético"
 
-#: src/settings.c:699
+#: src/dialog.c:188
 msgid "Switch back to manual order to recover your arrangement."
 msgstr "Volvé al orden manual para recuperar la posición de tus favoritas."
 
-#: src/settings.c:700
+#: src/dialog.c:189
 msgid "Favorites in Home"
 msgstr "Favoritas en Inicio"
 
-#: src/settings.c:702
+#: src/dialog.c:190 src/dialog-layout.c:295
+msgid "Grid"
+msgstr "Cuadrícula"
+
+#: src/dialog.c:190 src/dialog-layout.c:295
+msgid "List"
+msgstr "Lista"
+
+#: src/dialog.c:191
 msgid "Show recent applications in Home"
 msgstr "Mostrar aplicaciones recientes en Inicio"
 
-#: src/settings.c:703
+#: src/dialog.c:192
 msgid "Show section titles in Home"
 msgstr "Mostrar títulos de sección en Inicio"
 
-#: src/settings.c:704
+#: src/dialog.c:193
 msgid "History"
 msgstr "Historial"
 
-#: src/settings.c:705
+#: src/dialog.c:194
 msgid "_Remember applications launched from Alba"
 msgstr "_Recordar las aplicaciones abiertas desde Alba"
 
-#: src/settings.c:707
+#: src/dialog.c:196
 msgid ""
 "Only application IDs are stored. Saving a smaller limit removes the oldest "
 "entries. Turning history off clears it when you save."
@@ -597,43 +288,47 @@ msgstr ""
 "límite elimina las entradas más antiguas y desactivar el historial lo borra "
 "por completo."
 
-#: src/settings.c:708
+#: src/dialog.c:197
 msgid "_Clear history now"
 msgstr "_Borrar el historial ahora"
 
-#: src/settings.c:743
+#: src/dialog.c:234
 msgid "Could not export preferences"
 msgstr "No se pudieron exportar las preferencias"
 
-#: src/settings.c:743
+#: src/dialog.c:234
 msgid "Could not import preferences"
 msgstr "No se pudieron importar las preferencias"
 
-#: src/settings.c:745
+#: src/dialog.c:236
 msgid "Invalid or incompatible Alba profile."
 msgstr "El perfil de Alba no es válido o es incompatible."
 
-#: src/settings.c:757
+#: src/dialog.c:248
 msgid "Export preferences"
 msgstr "Exportar preferencias"
 
-#: src/settings.c:757
+#: src/dialog.c:248
 msgid "Import preferences"
 msgstr "Importar preferencias"
 
-#: src/settings.c:759
+#: src/dialog.c:250 src/dialog.c:328 src/dialog-button.c:58
+msgid "_Cancel"
+msgstr "_Cancelar"
+
+#: src/dialog.c:250
 msgid "_Export"
 msgstr "_Exportar"
 
-#: src/settings.c:759
+#: src/dialog.c:250
 msgid "_Import"
 msgstr "_Importar"
 
-#: src/settings.c:780
+#: src/dialog.c:271
 msgid "Preferences files"
 msgstr "Archivos de preferencias"
 
-#: src/settings.c:781
+#: src/dialog.c:272
 msgid ""
 "Export the current settings to an INI file. Favorites, launch history and "
 "custom image files are not included."
@@ -641,23 +336,23 @@ msgstr ""
 "Exportá los ajustes actuales a un archivo INI. Las favoritas, el historial y "
 "los archivos de imagen quedan fuera del perfil."
 
-#: src/settings.c:784
+#: src/dialog.c:275
 msgid "_Import…"
 msgstr "_Importar…"
 
-#: src/settings.c:785
+#: src/dialog.c:276
 msgid "_Export…"
 msgstr "_Exportar…"
 
-#: src/settings.c:791
+#: src/dialog.c:282
 msgid "Defaults"
 msgstr "Valores predeterminados"
 
-#: src/settings.c:792
+#: src/dialog.c:283
 msgid "_Reset all preferences"
 msgstr "_Restablecer todas las preferencias"
 
-#: src/settings.c:796
+#: src/dialog.c:287
 msgid ""
 "Review imported or reset settings before saving. Check the history limit in "
 "Behavior. Cancel discards these changes."
@@ -666,30 +361,361 @@ msgstr ""
 "Comprobá el límite del historial en Comportamiento. Cancelar descarta los "
 "cambios."
 
-#: src/settings.c:838
+#: src/dialog.c:329
 msgid "_Save"
 msgstr "_Guardar"
 
-#: src/settings.c:854
+#: src/dialog.c:345
 msgid "Panel button"
 msgstr "Botón del panel"
 
-#: src/settings.c:855
+#: src/dialog.c:346
 msgid "Appearance"
 msgstr "Apariencia"
 
-#: src/settings.c:856
+#: src/dialog.c:347
 msgid "Behavior"
 msgstr "Comportamiento"
 
-#: src/settings.c:857
+#: src/dialog.c:348
 msgid "Component layout"
 msgstr "Distribución de componentes"
 
-#: src/settings.c:858
+#: src/dialog.c:349
 msgid "Advanced"
 msgstr "Avanzado"
 
-#: src/plugin.c:273
+#: src/dialog-button.c:57
+msgid "Choose an icon"
+msgstr "Elegir un icono"
+
+#: src/dialog-button.c:59
+msgid "_Select"
+msgstr "_Seleccionar"
+
+#: src/dialog-button.c:85
+msgid "Preview"
+msgstr "Vista previa"
+
+#: src/dialog-button.c:100
+msgid "_Show"
+msgstr "_Mostrar"
+
+#: src/dialog-button.c:101
+msgid "Icon only"
+msgstr "Solo el icono"
+
+#: src/dialog-button.c:101
+msgid "Text only"
+msgstr "Solo texto"
+
+#: src/dialog-button.c:101
+msgid "Icon and text"
+msgstr "Icono y texto"
+
+#: src/dialog-button.c:102
+msgid "_Icon"
+msgstr "_Icono"
+
+#: src/dialog-button.c:102
+msgid "_Choose icon…"
+msgstr "_Elegir icono…"
+
+#: src/dialog-button.c:105
+msgid "Icon si_ze (px)"
+msgstr "Tama_ño del icono (px)"
+
+#: src/dialog-button.c:106
+msgid "Automatic"
+msgstr "Automático"
+
+#: src/dialog-button.c:111
+msgid "_Text"
+msgstr "_Texto"
+
+#: src/dialog-button.c:114
+msgid "Side _padding (px)"
+msgstr "_Margen lateral (px)"
+
+#: src/dialog-button.c:115
+msgid "Icon–text _gap (px)"
+msgstr "_Separación entre icono y texto (px)"
+
+#: src/dialog-button.c:124
+msgid "_Reset panel button"
+msgstr "_Restablecer botón del panel"
+
+#: src/dialog-layout.c:14
+msgid "Opens the application list with categories on the left."
+msgstr "Abre la lista de aplicaciones con las categorías a la izquierda."
+
+#: src/dialog-layout.c:15
+msgid "Opens the application grid. Home shows your favorite tiles."
+msgstr ""
+"Abre la cuadrícula de aplicaciones. En Inicio también verás las favoritas en "
+"cuadrícula."
+
+#: src/dialog-layout.c:16
+msgid ""
+"Hides the sidebar. Use the button next to search to switch between Home and "
+"All apps."
+msgstr ""
+"Oculta la barra lateral. El botón junto al buscador permite alternar entre "
+"Inicio y Todas."
+
+#: src/dialog-layout.c:17
+msgid "Opens Home with favorites in a grid and recent applications in a list."
+msgstr ""
+"Abre Inicio con las favoritas en cuadrícula y las aplicaciones recientes en "
+"lista."
+
+#: src/dialog-layout.c:18
+msgid ""
+"Opens Home with favorites in a list, without recent applications, and the "
+"button to all applications below it. The right column holds your folders and "
+"recent items. Search goes at the bottom, next to settings, lock and session. "
+"The menu is 550 pixels wide."
+msgstr ""
+"Abre Inicio con las favoritas en lista, sin aplicaciones recientes, y al pie "
+"el botón para ver todas las aplicaciones. La columna derecha reúne tus "
+"carpetas y los recientes. El buscador va abajo, junto a configuración, "
+"bloquear y sesión. El menú mide 550 píxeles de ancho."
+
+#: src/dialog-layout.c:129
+msgid "Custom"
+msgstr "Personalizada"
+
+#: src/dialog-layout.c:132
+msgid ""
+"Your own combination of start page, sidebar, application view and components."
+msgstr ""
+"Tu propia combinación de página inicial, barra lateral, vista de "
+"aplicaciones y componentes."
+
+#: src/dialog-layout.c:150
+#, c-format
+msgid "Move %s down"
+msgstr "Mover «%s» hacia abajo"
+
+#: src/dialog-layout.c:150
+#, c-format
+msgid "Move %s up"
+msgstr "Mover «%s» hacia arriba"
+
+#: src/dialog-layout.c:151
+#, c-format
+msgid "Move %s right"
+msgstr "Mover «%s» a la derecha"
+
+#: src/dialog-layout.c:151
+#, c-format
+msgid "Move %s left"
+msgstr "Mover «%s» a la izquierda"
+
+#: src/dialog-layout.c:248
+msgid "Top left"
+msgstr "Superior izquierda"
+
+#: src/dialog-layout.c:248
+msgid "Top center"
+msgstr "Superior central"
+
+#: src/dialog-layout.c:248
+msgid "Top right"
+msgstr "Superior derecha"
+
+#: src/dialog-layout.c:249
+msgid "Bottom left"
+msgstr "Inferior izquierda"
+
+#: src/dialog-layout.c:249
+msgid "Bottom center"
+msgstr "Inferior central"
+
+#: src/dialog-layout.c:249
+msgid "Bottom right"
+msgstr "Inferior derecha"
+
+#: src/dialog-layout.c:250
+msgid "Left of search"
+msgstr "Izquierda del buscador"
+
+#: src/dialog-layout.c:250
+msgid "Right of search"
+msgstr "Derecha del buscador"
+
+#: src/dialog-layout.c:250
+msgid "Right column"
+msgstr "Columna derecha"
+
+#: src/dialog-layout.c:250
+msgid "Not shown"
+msgstr "Oculto"
+
+#: src/dialog-layout.c:258
+msgid "Search bar"
+msgstr "Buscador"
+
+#: src/dialog-layout.c:258
+msgid "Top"
+msgstr "Arriba"
+
+#: src/dialog-layout.c:258
+msgid "Bottom"
+msgstr "Abajo"
+
+#: src/dialog-layout.c:260
+msgid "Home and All button"
+msgstr "Botón Inicio y Todas"
+
+#: src/dialog-layout.c:261
+msgid "Next to search"
+msgstr "Junto al buscador"
+
+#: src/dialog-layout.c:261
+msgid "Below the list"
+msgstr "Al pie de la lista"
+
+#: src/dialog-layout.c:262
+msgid "Shown when the categories are hidden."
+msgstr "Aparece cuando las categorías están ocultas."
+
+#: src/dialog-layout.c:282
+msgid "_Reset component layout"
+msgstr "_Restablecer distribución de componentes"
+
+#: src/dialog-layout.c:286
+msgid ""
+"Arrows change the order within a position. Only installed actions appear in "
+"the menu."
+msgstr ""
+"Usá las flechas para ordenar cada grupo. El menú solo muestra las acciones "
+"instaladas."
+
+#: src/dialog-layout.c:292
+msgid "_Layout"
+msgstr "_Distribución"
+
+#: src/dialog-layout.c:293
+msgid "Classic"
+msgstr "Clásica"
+
+#: src/dialog-layout.c:293
+msgid "Modern"
+msgstr "Moderna"
+
+#: src/dialog-layout.c:293
+msgid "Minimal"
+msgstr "Minimalista"
+
+#: src/dialog-layout.c:293
+msgid "Hybrid"
+msgstr "Híbrida"
+
+#: src/dialog-layout.c:293
+msgid "Two columns"
+msgstr "Dos columnas"
+
+#: src/dialog-layout.c:297
+msgid "Left"
+msgstr "Izquierda"
+
+#: src/dialog-layout.c:297
+msgid "Right"
+msgstr "Derecha"
+
+#: src/dialog-layout.c:297
+msgid "Hidden"
+msgstr "Ocultas"
+
+#: src/dialog-layout.c:298
+msgid "_Rendering profile"
+msgstr "_Perfil de rendimiento"
+
+#: src/dialog-layout.c:299
+msgid "Lightweight"
+msgstr "Ligero"
+
+#: src/dialog-layout.c:299
+msgid "Advanced customization"
+msgstr "Personalización avanzada"
+
+#: src/dialog-layout.c:301
+msgid ""
+"Lightweight shares cell renderers. Advanced customization gives each tile "
+"and Home shortcut its own CSS elements."
+msgstr ""
+"Ligero reutiliza las celdas. Personalización avanzada permite aplicar CSS a "
+"cada mosaico y acceso de Inicio por separado."
+
+#: src/dialog-layout.c:302
+msgid "Size and spacing"
+msgstr "Tamaño y separación"
+
+#: src/dialog-layout.c:310
+msgid "Width"
+msgstr "Ancho"
+
+#: src/dialog-layout.c:311
+msgid "Height"
+msgstr "Alto"
+
+#: src/dialog-layout.c:312
+msgid "Width × height (px)"
+msgstr "Ancho × alto (px)"
+
+#: src/dialog-layout.c:313
+msgid "Application icons"
+msgstr "Iconos de aplicaciones"
+
+#: src/dialog-layout.c:314
+msgid "Small"
+msgstr "Pequeños"
+
+#: src/dialog-layout.c:314
+msgid "Medium"
+msgstr "Medianos"
+
+#: src/dialog-layout.c:314
+msgid "Large"
+msgstr "Grandes"
+
+#: src/dialog-layout.c:314
+msgid "Extra large"
+msgstr "Muy grandes"
+
+#: src/dialog-layout.c:315
+msgid "_Favorite icon size (px)"
+msgstr "_Tamaño de los iconos favoritos (px)"
+
+#: src/dialog-layout.c:316
+msgid "Category icons (px)"
+msgstr "Iconos de categorías (px)"
+
+#: src/dialog-layout.c:317
+msgid "Item spacing (px)"
+msgstr "Separación entre elementos (px)"
+
+#: src/dialog-layout.c:318
+msgid "Details"
+msgstr "Detalles"
+
+#: src/dialog-layout.c:319
+msgid "Show application _descriptions in lists"
+msgstr "Mostrar _descripciones en las listas"
+
+#: src/dialog-layout.c:320
+msgid "Show application count"
+msgstr "Mostrar el número de aplicaciones"
+
+#: src/dialog-layout.c:321
+msgid "Show category icons"
+msgstr "Mostrar iconos de categorías"
+
+#: src/dialog-layout.c:322
+msgid "Show only _icons in the sidebar"
+msgstr "Mostrar solo _iconos en la barra lateral"
+
+#: src/plugin.c:274
 msgid "An application launcher for the Xfce panel."
 msgstr "Un lanzador de aplicaciones para el panel de Xfce."
