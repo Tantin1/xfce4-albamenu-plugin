@@ -325,6 +325,20 @@ component_profiles(void)
     alba_settings_clear(&imported);
     g_key_file_set_integer(file, "Alba", "version", 4);
     g_assert_false(alba_profile_import(file, &imported));
+    /* Version 4: with its options, without the titles option of version 5. */
+    for (guint i = 0; i < G_N_ELEMENTS(newer); i++)
+        g_key_file_set_boolean(file, "Alba", alba_options[newer[i]].key + 1, alba_options[newer[i]].initial);
+    g_key_file_set_boolean(file, "Alba", "home-titles", FALSE);
+    g_assert_cmpint(alba_options[HOME_TITLES].since, ==, 5);
+    g_assert_true(alba_profile_import(file, &imported));
+    g_assert_false(imported.home_titles);
+    alba_settings_clear(&imported);
+    g_key_file_remove_key(file, "Alba", "home-titles", NULL);
+    g_assert_true(alba_profile_import(file, &imported));
+    g_assert_true(imported.home_titles);
+    alba_settings_clear(&imported);
+    g_key_file_set_integer(file, "Alba", "version", 5);
+    g_assert_false(alba_profile_import(file, &imported));
     g_key_file_set_integer(file, "Alba", "version", ALBA_PROFILE_VERSION + 1);
     g_assert_false(alba_profile_import(file, &imported));
     g_key_file_set_integer(file, "Alba", "version", 0);

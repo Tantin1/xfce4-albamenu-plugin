@@ -7,6 +7,12 @@
 
 typedef enum { APPS_GRID, FAVORITES_GRID, HOME_SHORTCUTS } GridKind;
 
+/* Home lists span the whole width. Titles, hints and the favorites editor
+ * start where the icons of the rows do: in the lightweight list, half the
+ * tree view's horizontal separator (10) plus the icon cell's padding (6); in
+ * the advanced list, the button border (1) plus its CSS padding (10). */
+enum { HOME_INSET = 11 };
+
 /* The recent files page. Not a row of the side navigation, whose indices
  * are the other pages. */
 #define FILES_PAGE (-1)
@@ -57,6 +63,13 @@ reset_scroll(GtkWidget *sw)
     gtk_adjustment_set_value(v, gtk_adjustment_get_lower(v));
 }
 
+/* ALBA_DEBUG=1 in the panel's environment: trace openings, drags and focus
+ * on stderr, each line with the seconds since the first one. */
+gboolean alba_debugging(void);
+gdouble alba_debug_time(void);
+#define ALBA_DEBUG(...) G_STMT_START { if (alba_debugging()) { \
+    g_printerr("alba %8.3f: ", alba_debug_time()); g_printerr(__VA_ARGS__); } } G_STMT_END
+
 /* widgets.c: building blocks */
 gboolean backdrop_only(GtkWidget *widget, StyleMemo *memo);
 GtkWidget *label(const gchar *title, const gchar *css);
@@ -77,11 +90,20 @@ void activate_iter(Alba *a, GtkTreeModel *model, GtkTreeIter *iter);
 void toggle_button_favorite(Alba *a, GtkWidget *b);
 gboolean focus_item(GtkWidget *items, gboolean last);
 void launch_first(Alba *a, GtkWidget *items);
+gboolean items_menu(Alba *a, GtkWidget *items);
 
 /* home.c: Home, favorites and their edit mode */
 void fill_home(Alba *a);
 void toggle_favorite(Alba *a, AlbaApp *app);
 GPtrArray *recent_apps(Alba *a);
+void edit_favorites(Alba *a, gboolean on);
+gboolean can_move_favorite(Alba *a, AlbaApp *app, gint direction);
+void move_favorite(Alba *a, AlbaApp *app, gint direction);
+void place_favorite(Alba *a, const gchar *id, const gchar *target, gboolean after);
+
+/* drag.c: drag and drop */
+void drag_items(Alba *a, GtkWidget *items, gboolean favorites);
+void drag_button(Alba *a, GtkWidget *button, gboolean favorite);
 
 /* pages.c: navigation, result pages and search */
 void build_nav(Alba *a, gboolean compact);
@@ -109,3 +131,9 @@ void fit_user(GtkWidget *user, GtkWidget *bar, gint width);
 void launch(Alba *a, AlbaApp *app);
 void quick_action(GtkButton *button, Alba *a);
 void open_uri(Alba *a, const gchar *uri);
+void show_message(Alba *a, const gchar *title, const gchar *detail);
+void drag_shield(Alba *a, gboolean dragging);
+
+/* actions.c: the context menu of an application */
+void app_menu(Alba *a, AlbaApp *app, GtkWidget *widget, const GdkRectangle *rect);
+void close_app_menu(Alba *a);

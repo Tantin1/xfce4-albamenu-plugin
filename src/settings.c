@@ -700,14 +700,15 @@ behavior_tab(GtkWidget *g, Form *f)
     f->input[FAVORITES_LIST] = field(g, 3, _("Favorites in Home"), choices((const gchar *[]){
         _("Grid"), _("List"), NULL }));
     check(f, HOME_RECENT, g, 4, _("Show recent applications in Home"));
-    note(g, 5, _("History"), TRUE);
-    check(f, REMEMBER, g, 6, _("_Remember applications launched from Alba"));
-    spin(f, RECENT_LIMIT, g, 7, _("Recent applications"));
-    note(g, 8, _("Only application IDs are stored. Saving a smaller limit removes the oldest entries. Turning history off clears it when you save."), FALSE);
+    check(f, HOME_TITLES, g, 5, _("Show section titles in Home"));
+    note(g, 6, _("History"), TRUE);
+    check(f, REMEMBER, g, 7, _("_Remember applications launched from Alba"));
+    spin(f, RECENT_LIMIT, g, 8, _("Recent applications"));
+    note(g, 9, _("Only application IDs are stored. Saving a smaller limit removes the oldest entries. Turning history off clears it when you save."), FALSE);
     GtkWidget *clear = gtk_button_new_with_mnemonic(_("_Clear history now"));
     gtk_widget_set_halign(clear, GTK_ALIGN_START);
     gtk_widget_set_sensitive(clear, f->a->prefs.recent->len != 0);
-    gtk_grid_attach(GTK_GRID(g), clear, 0, 9, 2, 1);
+    gtk_grid_attach(GTK_GRID(g), clear, 0, 10, 2, 1);
     g_signal_connect(clear, "clicked", G_CALLBACK(forget), f);
     g_signal_connect(f->input[REMEMBER], "toggled", G_CALLBACK(update_form), f);
     g_signal_connect(f->input[START], "changed", G_CALLBACK(update_form), f);

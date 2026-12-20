@@ -5,6 +5,7 @@ gtk = dependency('gtk+-3.0', version: '>=3.24')
 panel = dependency('libxfce4panel-2.0', version: '>=4.20')
 exo = dependency('exo-2')
 garcon = dependency('garcon-1', version: '>=4.18')
+util = dependency('libxfce4util-1.0', version: '>=4.18')
 xfconf = dependency('libxfconf-0', version: '>=4.18')
 gio = dependency('gio-unix-2.0', version: '>=2.64')
 layer = dependency('gtk-layer-shell-0', version: '>=0.6', required: false)
@@ -23,9 +24,9 @@ inc = include_directories('src')
 core = static_library('alba-core', 'src/ranking.c', 'src/catalog.c', 'src/options.c',
                       dependencies: [gio, garcon], pic: true, gnu_symbol_visibility: 'hidden')
 shared_module('albamenu', 'src/plugin.c', 'src/menu.c', 'src/widgets.c', 'src/views.c', 'src/home.c',
-              'src/pages.c', 'src/keys.c', 'src/components.c', 'src/files.c', 'src/icons.c', 'src/models.c',
+              'src/pages.c', 'src/keys.c', 'src/components.c', 'src/files.c', 'src/actions.c', 'src/drag.c', 'src/icons.c', 'src/models.c',
               'src/settings.c',
-              link_with: core, dependencies: [gtk, panel, exo, garcon, xfconf, gio, layer],
+              link_with: core, dependencies: [gtk, panel, exo, garcon, xfconf, gio, util, layer],
               gnu_symbol_visibility: 'hidden',
               # A module may link with undefined symbols and fail only when the
               # panel loads it. Resolve them now.

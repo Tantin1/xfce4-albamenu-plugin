@@ -16,6 +16,19 @@ wait_for_id() {
     echo "Timed out waiting for $1" >&2
     return 1
 }
+wait_no_id() {
+    for _ in {1..30}; do
+        if ! xfconf-query -c xfce4-panel -p "/plugins/plugin-1/$1" 2>/dev/null | grep -Fxq alba-integration.desktop; then
+            return
+        fi
+        sleep .25
+    done
+    echo "Timed out waiting for $1 without the entry" >&2
+    return 1
+}
+visible() {
+    xdotool search --onlyvisible --name '^(Alba Menu|Menú Alba)$' >/dev/null 2>&1
+}
 wait_visible() {
     for _ in {1..60}; do
         if xdotool search --onlyvisible --name '^(Alba Menu|Menú Alba)$' >/dev/null 2>&1; then
@@ -48,6 +61,32 @@ pause
 wait_for_id recent
 test -f "$result"
 echo 'PASS Launch + history'
+# Context menu from the keyboard: the Menu key opens it for the selected
+# result while the search keeps the focus, and Escape closes only the menu.
+# Its first entry removes the favorite added above, then adds it again.
+xfce4-panel --plugin-event=albamenu:popup
+wait_visible
+xdotool type --delay 180 albapruebaunica
+pause
+xdotool key Menu
+pause
+xdotool key Escape
+pause
+visible
+xdotool key Menu
+pause
+xdotool key Return
+pause
+wait_no_id favorites
+visible
+xdotool key Menu
+pause
+xdotool key Return
+pause
+wait_for_id favorites
+xdotool key Escape Escape
+pause
+echo 'PASS Context menu'
 xfconf-query -c xfce4-panel -p /plugins/plugin-1/remember -n -t bool -s false
 pause
 if xfconf-query -c xfce4-panel -p /plugins/plugin-1/recent >/dev/null 2>&1; then
@@ -175,3 +214,32 @@ xdotool key Return
 for _ in {1..40}; do [ -s "$opened" ] && break; sleep .25; done
 grep -q 'alba-reciente.txt' "$opened"
 echo 'PASS Recent files + bottom switch'
+# Keyboard across zones. Right from the search enters the column; Up and
+# Down stay within it (Downloads, then Recent files, which is the last);
+# Return uses the item. The catalog is empty by now, so there is no content
+# to stop at, and Tab from the search goes to the column, which remembers
+# its last item.
+rm -f "$opened"
+xfconf-query -c xfce4-panel -p /plugins/plugin-1/show-downloads -s true
+xfconf-query -c xfce4-panel -p /plugins/plugin-1/components -s 'downloads=column,recent-files=column'
+pause
+xfce4-panel --plugin-event=albamenu:popup
+wait_visible
+xdotool key Right
+pause
+xdotool key Down Down
+pause
+xdotool key Up Up
+pause
+xdotool key Return
+for _ in {1..40}; do [ -s "$opened" ] && break; sleep .25; done
+grep -Eq 'Descargas( |%20)de( |%20)prueba' "$opened"
+rm -f "$opened"
+xfce4-panel --plugin-event=albamenu:popup
+wait_visible
+xdotool key Tab
+pause
+xdotool key Return
+for _ in {1..40}; do [ -s "$opened" ] && break; sleep .25; done
+grep -Eq 'Descargas( |%20)de( |%20)prueba' "$opened"
+echo 'PASS Keyboard across zones'

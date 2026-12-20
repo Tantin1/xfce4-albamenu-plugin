@@ -87,10 +87,11 @@ En ambos perfiles, las listas de aplicaciones, las búsquedas y la página Recie
 
 | Selector | Elemento |
 | --- | --- |
-| `#alba-home` | Contenido de Inicio. |
+| `#alba-home` | Contenido de Inicio. Sus listas van de borde a borde y toman el fondo de la ventana: Alba aplica `#alba-home .view:not(:selected) { background-color: transparent; }`. Los títulos (`.home-heading`) quedan alineados con los iconos de las filas. |
 | `#alba-favorites` | Cuadrícula cuando hay favoritas y está desactivada la edición. |
 | `#alba .tile`, `#alba .tile image`, `#alba .tile label` | Botón, icono y texto de cada favorita en Personalización avanzada. |
-| `#alba-edit-favorites` | Botón para editar o terminar la edición. |
+| `#alba-edit-favorites` | Botón **Hecho** del modo de ordenar favoritas. |
+| `#alba-app-menu` | Menú contextual (un `popover`). Sus entradas son `modelbutton` con los nombres `#alba-add-favorite`, `#alba-remove-favorite`, `#alba-move-up`, `#alba-move-down`, `#alba-arrange-favorites`, `#alba-to-desktop`, `#alba-to-panel` y `#alba-edit-launcher`. |
 | `#alba .alba-favorite-editor` | Fila de edición. Usá `#alba .alba-favorite-editor button` para seleccionar sus controles. |
 | `#alba-quick`, `#alba-show-all` | Resumen de Recientes o Más aplicaciones y botón para abrir la lista completa. |
 | `treeview#alba-quick` | Accesos de Inicio en Ligero. Admite `-AlbaQuickList-row-padding` para la altura de sus filas. Ver [Altura de los accesos de Inicio](#altura-de-los-accesos-de-inicio). |
@@ -164,7 +165,9 @@ treeview#alba-quick {
 }
 ```
 
-Con el tema Adwaita, iconos de 32 px y el espaciado predeterminado, cada fila mide 52 px. La regla intermedia la deja en 40 px y la compacta, en 32 px. Las categorías, Todas, la búsqueda, Recientes y las favoritas no cambian. Para volver al valor de Alba, quitá la regla o usá `-AlbaQuickList-row-padding: -1`. El prefijo `treeview` limita la regla a Ligero. En Personalización avanzada, `#alba-quick` es una cuadrícula de botones: para cambiar la altura, usá `#alba-quick .quick { padding: 1px 9px; }` y **Espaciado**.
+Con el tema Adwaita, iconos de 32 px y el espaciado predeterminado, cada fila mide 52 px. La regla intermedia la deja en 40 px y la compacta, en 32 px. Las categorías, Todas, la búsqueda, Recientes y las favoritas no cambian. Para volver al valor de Alba, quitá la regla o usá `-AlbaQuickList-row-padding: -1`. El prefijo `treeview` limita la regla a Ligero. En Personalización avanzada, `#alba-quick` es una cuadrícula de botones: para cambiar la altura, usá `#alba-quick .quick { padding: 1px 10px; }` y **Espaciado**. Mantené 10 px a los lados para que los iconos sigan alineados con los títulos.
+
+Para que las listas de Inicio vuelvan a tener el fondo de lista del tema, agregá `#alba-home .view:not(:selected) { background-color: @theme_base_color; }` (o el color que use tu tema para las listas).
 
 ### Identidad, accesos y acciones de sesión
 

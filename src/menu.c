@@ -17,21 +17,32 @@ static const gchar style[] =
     "#alba .nav { padding: 8px; }"
     "#alba .bar button { padding: 5px; min-width: 24px; min-height: 24px; }"
     "#alba .quick { padding: 5px 9px; }"
+    /* Home: rows from edge to edge, aligned with their titles, and lists that
+     * take the window's background instead of drawing a box of their own. */
+    "#alba treeview.quick { padding-left: 0; padding-right: 0; }"
+    "#alba button.quick { padding-left: 10px; padding-right: 10px; }"
+    "#alba .home-list > flowboxchild { padding-left: 0; padding-right: 0; }"
+    "#alba-home .view:not(:selected) { background-color: transparent; }"
     "#alba .column-item { padding: 5px 8px; }"
     "#alba .switch-bottom { padding: 6px 10px; margin: 4px 6px 0; }"
     "#alba entry { min-height: 36px; }"
     "#alba treeview { -GtkTreeView-horizontal-separator: 10; }";
 
-static void
-show_error(Alba *a, const gchar *detail)
+void
+show_message(Alba *a, const gchar *title, const gchar *detail)
 {
     alba_close(a);
-    GtkWidget *dialog = gtk_message_dialog_new(NULL, 0, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE,
-                                               "%s", _("Could not start the application"));
+    GtkWidget *dialog = gtk_message_dialog_new(NULL, 0, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE, "%s", title);
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog), "%s", detail);
     xfce_panel_plugin_take_window(a->plugin, GTK_WINDOW(dialog));
     g_signal_connect_swapped(dialog, "response", G_CALLBACK(gtk_widget_destroy), dialog);
     gtk_widget_show(dialog);
+}
+
+static void
+show_error(Alba *a, const gchar *detail)
+{
+    show_message(a, _("Could not start the application"), detail);
 }
 
 void
@@ -152,9 +163,35 @@ layer_mapped(GtkWidget *window, Alba *a)
 }
 #endif
 
+/* With layer-shell the panel hides the window when it loses toplevel focus,
+ * which a drag may cause. Connected before the panel's handler: while a drag
+ * is under way, stop the notification from reaching it. */
+static void
+focus_guard(GtkWidget *window, GParamSpec *pspec, Alba *a)
+{
+    ALBA_DEBUG("toplevel focus %d%s\n", gtk_window_has_toplevel_focus(GTK_WINDOW(window)),
+               a->dragging ? " (dragging: kept open)" : "");
+    if (a->dragging)
+        g_signal_stop_emission_by_name(window, "notify::has-toplevel-focus");
+}
+
+/* During a drag the transparent surface that takes the dismissing click
+ * would cover the desktop and the panel, and take the drop. */
+void
+drag_shield(Alba *a, gboolean dragging)
+{
+    a->dragging = dragging;
+    if (!a->backdrop)
+        return;
+    gboolean show = !dragging && a->window && gtk_widget_get_visible(a->window);
+    ALBA_DEBUG("dismiss surface %s\n", show ? "back" : "hidden");
+    gtk_widget_set_visible(a->backdrop, show);
+}
+
 static void
 hidden(GtkWidget *window, Alba *a)
 {
+    close_app_menu(a);
     g_clear_pointer(&a->backdrop, gtk_widget_destroy);
     /* Remapping thousands of hidden buttons would penalize every opening
      * of Home. Only keep them across closes if reopening this very page. */
@@ -390,10 +427,10 @@ build_menu(Alba *a)
     /* Never measure an inactive catalog when opening Home. */
     gtk_stack_set_homogeneous(GTK_STACK(a->pages), FALSE);
     gtk_stack_set_transition_type(GTK_STACK(a->pages), GTK_STACK_TRANSITION_TYPE_NONE);
-    a->home = box(GTK_ORIENTATION_VERTICAL, a->prefs.spacing, 12);
+    a->home = box(GTK_ORIENTATION_VERTICAL, a->prefs.spacing, 0);
     gtk_widget_set_name(a->home, "alba-home");
-    gtk_widget_set_margin_start(a->home, 5);
-    gtk_widget_set_margin_end(a->home, 5);
+    gtk_widget_set_margin_top(a->home, 12);
+    gtk_widget_set_margin_bottom(a->home, 12);
     a->home_scroll = scroll(a->home);
     gtk_stack_add_named(GTK_STACK(a->pages), a->home_scroll, "home");
     build_list(a);
@@ -404,6 +441,7 @@ build_menu(Alba *a)
 #if HAVE_LAYER_SHELL
     g_signal_connect(a->window, "map", G_CALLBACK(layer_mapped), a);
 #endif
+    g_signal_connect(a->window, "notify::has-toplevel-focus", G_CALLBACK(focus_guard), a);
     gtk_widget_show_all(root);
 }
 
@@ -545,6 +583,7 @@ alba_open(Alba *a)
     if (!a->window)
         build_menu(a);
     layout(a);
+    ALBA_DEBUG("open\n");
     select_page(a, a->prefs.start);
     reset_scroll(a->sidebar);
     reset_scroll(a->home_scroll);
@@ -569,8 +608,13 @@ alba_close(Alba *a)
 void
 alba_destroy_menu(Alba *a)
 {
+    if (a->drop_id) {
+        g_source_remove(a->drop_id);
+        a->drop_id = 0;
+    }
     if (a->window) {
         alba_close(a);
+        close_app_menu(a);
         gtk_widget_destroy(a->window);
         a->window = NULL;
         a->nav_valid = a->home_valid = FALSE;

@@ -5,7 +5,7 @@ pkgrel=1
 pkgdesc='Native GTK3 application launcher for the Xfce panel'
 arch=('x86_64')
 license=('GPL-2.0-or-later')
-depends=('gtk3' 'exo' 'glib2' 'garcon>=4.18' 'xfconf>=4.18' 'xfce4-panel>=4.20' 'gtk-layer-shell')
+depends=('gtk3' 'exo' 'glib2' 'garcon>=4.18' 'xfconf>=4.18' 'libxfce4util>=4.18' 'xfce4-panel>=4.20' 'gtk-layer-shell')
 makedepends=('meson' 'ninja' 'pkgconf' 'gettext')
 optdepends=('xfce4-session: lock screen and session options'
             'xfce4-settings: Xfce Settings Manager')

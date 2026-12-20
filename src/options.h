@@ -41,7 +41,7 @@ typedef struct {
     gboolean descriptions, remember, compact;
     gint app_size, category_size, spacing, side, recent_limit, render_profile;
     gboolean grid, bottom, category_icons, show_count, alphabetical;
-    gboolean favorites_list, home_recent, switch_bottom;
+    gboolean favorites_list, home_recent, switch_bottom, home_titles;
     gboolean visible[N_PARTS];
     Placement placement;
     ButtonPrefs panel;
@@ -52,13 +52,13 @@ typedef enum {
     WIDTH, HEIGHT, TILE_SIZE, START, DESCRIPTIONS, REMEMBER, COMPACT,
     APP_SIZE, CATEGORY_SIZE, SPACING, SIDE, RECENT_LIMIT, GRID, BOTTOM,
     CATEGORY_ICONS, SHOW_COUNT, ALPHABETICAL, MODE, AUTOMATIC, SIZE, PADDING, GAP,
-    RENDER_PROFILE, FAVORITES_LIST, HOME_RECENT, SWITCH_BOTTOM,
+    RENDER_PROFILE, FAVORITES_LIST, HOME_RECENT, SWITCH_BOTTOM, HOME_TITLES,
     FIRST_PART, N_OPTIONS = FIRST_PART + N_PARTS
 } OptionId;
 
 /* Profiles carry a format version. Options added later name the version
  * that introduced them: older profiles lack them and get their default. */
-#define ALBA_PROFILE_VERSION 4
+#define ALBA_PROFILE_VERSION 5
 
 typedef struct {
     const gchar *key;

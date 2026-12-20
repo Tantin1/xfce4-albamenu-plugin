@@ -4,6 +4,7 @@ src/home.c
 src/pages.c
 src/components.c
 src/files.c
+src/actions.c
 src/models.c
 src/settings.c
 src/plugin.c

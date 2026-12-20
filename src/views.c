@@ -38,13 +38,23 @@ toggle_button_favorite(Alba *a, GtkWidget *b)
     toggle_favorite(a, g_object_get_data(G_OBJECT(b), "app"));
 }
 
+/* Context menus: a right click opens one at the pointer, and the Menu key
+ * or Shift+F10 (GtkWidget::popup-menu) at the focused item. */
 static gboolean
 tile_click(GtkWidget *b, GdkEventButton *event, Alba *a)
 {
-    if (event->button != GDK_BUTTON_SECONDARY || event->type != GDK_BUTTON_PRESS)
+    if (!gdk_event_triggers_context_menu((GdkEvent *)event))
         return FALSE;
     gtk_widget_grab_focus(b);
-    toggle_button_favorite(a, b);
+    GdkRectangle at = { (gint)event->x, (gint)event->y, 1, 1 };
+    app_menu(a, g_object_get_data(G_OBJECT(b), "app"), b, &at);
+    return TRUE;
+}
+
+static gboolean
+tile_popup(GtkWidget *b, Alba *a)
+{
+    app_menu(a, g_object_get_data(G_OBJECT(b), "app"), b, NULL);
     return TRUE;
 }
 
@@ -54,7 +64,7 @@ bind_button(Alba *a, GtkWidget *button, GtkWidget *icon, GtkWidget *name,
 {
     g_autofree gchar *caption = kind == APPS_GRID ? alba_grid_caption(a, app) : NULL;
     const gchar *title = caption ? caption : (kind == FAVORITES_GRID ? alba_tile_caption(app) : app->name);
-    const gchar *detail = kind == APPS_GRID ? _("Toggle favorite with right-click or Ctrl+D")
+    const gchar *detail = kind == APPS_GRID ? _("Right-click for options. Ctrl+D adds or removes the favorite.")
                                             : app->description;
     g_autofree gchar *tip = *detail ? g_strdup_printf("%s\n%s", app->name, detail) : g_strdup(app->name);
     g_object_set_data(G_OBJECT(button), "app", app);
@@ -109,9 +119,11 @@ app_button(Alba *a, AlbaApp *app, GridKind kind)
     if (kind == APPS_GRID) {
         g_object_set_data(G_OBJECT(b), "caption", name);
         g_object_set_data(G_OBJECT(b), "app-icon", icon);
-        g_signal_connect(b, "button-press-event", G_CALLBACK(tile_click), a);
     }
+    g_signal_connect(b, "button-press-event", G_CALLBACK(tile_click), a);
+    g_signal_connect(b, "popup-menu", G_CALLBACK(tile_popup), a);
     bind_button(a, b, icon, name, app, kind);
+    drag_button(a, b, FALSE);
     g_signal_connect(b, "clicked", G_CALLBACK(launch_button), a);
     return b;
 }
@@ -168,19 +180,103 @@ grid_activated(GtkIconView *view, GtkTreePath *path, Alba *a)
     launch_path(a, gtk_icon_view_get_model(view), path);
 }
 
+static AlbaApp *
+app_at(GtkTreeModel *model, GtkTreePath *path)
+{
+    GtkTreeIter iter;
+    AlbaApp *app = NULL;
+    if (model && path && gtk_tree_model_get_iter(model, &iter, path))
+        gtk_tree_model_get(model, &iter, APP, &app, -1);
+    return app;
+}
+
+static gboolean
+item_menu(Alba *a, GtkIconView *view, GtkTreePath *path)
+{
+    AlbaApp *app = app_at(gtk_icon_view_get_model(view), path);
+    GdkRectangle rect;
+    if (!app || !gtk_icon_view_get_cell_rect(view, path, NULL, &rect))
+        return FALSE;
+    app_menu(a, app, GTK_WIDGET(view), &rect);
+    return TRUE;
+}
+
 static gboolean
 grid_click(GtkIconView *view, GdkEventButton *event, Alba *a)
 {
-    if (event->button != GDK_BUTTON_SECONDARY || event->type != GDK_BUTTON_PRESS)
+    if (!gdk_event_triggers_context_menu((GdkEvent *)event))
         return FALSE;
     g_autoptr(GtkTreePath) path = gtk_icon_view_get_path_at_pos(view, event->x, event->y);
-    GtkTreeIter iter;
-    GtkTreeModel *model = gtk_icon_view_get_model(view);
-    if (path && model && gtk_tree_model_get_iter(model, &iter, path)) {
+    if (path) {
+        gtk_widget_grab_focus(GTK_WIDGET(view));
         gtk_icon_view_set_cursor(view, path, NULL, FALSE);
-        toggle_row(a, model, &iter);
+        gtk_icon_view_unselect_all(view);
+        gtk_icon_view_select_path(view, path);
+        item_menu(a, view, path);
     }
     return TRUE;
+}
+
+static gboolean
+grid_popup(GtkIconView *view, Alba *a)
+{
+    g_autoptr(GtkTreePath) path = NULL;
+    return gtk_icon_view_get_cursor(view, &path, NULL) && item_menu(a, view, path);
+}
+
+/* Point at the row, at x if it is known (widget coordinates), or at the
+ * start of the row's text. */
+static gboolean
+row_menu(Alba *a, GtkTreeView *view, GtkTreePath *path, gint x)
+{
+    AlbaApp *app = app_at(gtk_tree_view_get_model(view), path);
+    if (!app)
+        return FALSE;
+    GdkRectangle rect;
+    gint left, top;
+    gtk_tree_view_get_cell_area(view, path, gtk_tree_view_get_column(view, 0), &rect);
+    gtk_tree_view_convert_bin_window_to_widget_coords(view, rect.x, rect.y, &left, &top);
+    GdkRectangle at = { x >= 0 ? x : left + 48, top, 1, rect.height };
+    app_menu(a, app, GTK_WIDGET(view), &at);
+    return TRUE;
+}
+
+static gboolean
+list_click(GtkTreeView *view, GdkEventButton *event, Alba *a)
+{
+    if (!gdk_event_triggers_context_menu((GdkEvent *)event) || event->window != gtk_tree_view_get_bin_window(view))
+        return FALSE;
+    g_autoptr(GtkTreePath) path = NULL;
+    if (!gtk_tree_view_get_path_at_pos(view, event->x, event->y, &path, NULL, NULL, NULL))
+        return TRUE;
+    gint x, y;
+    gtk_tree_view_convert_bin_window_to_widget_coords(view, event->x, event->y, &x, &y);
+    gtk_widget_grab_focus(GTK_WIDGET(view));
+    gtk_tree_view_set_cursor(view, path, NULL, FALSE);
+    row_menu(a, view, path, x);
+    return TRUE;
+}
+
+static gboolean
+list_popup(GtkTreeView *view, Alba *a)
+{
+    GtkTreeModel *model;
+    GtkTreeIter iter;
+    if (!gtk_tree_selection_get_selected(gtk_tree_view_get_selection(view), &model, &iter))
+        return FALSE;
+    g_autoptr(GtkTreePath) path = gtk_tree_model_get_path(model, &iter);
+    return row_menu(a, view, path, -1);
+}
+
+/* For the Menu key while the search keeps the focus. */
+gboolean
+items_menu(Alba *a, GtkWidget *items)
+{
+    if (GTK_IS_TREE_VIEW(items))
+        return list_popup(GTK_TREE_VIEW(items), a);
+    if (GTK_IS_ICON_VIEW(items))
+        return grid_popup(GTK_ICON_VIEW(items), a);
+    return FALSE;
 }
 
 /* GtkIconView lays out its cells in the default size-allocate handler.
@@ -314,16 +410,20 @@ new_grid(Alba *a, GridKind kind)
     if (kind == FAVORITES_GRID) {
         gint width = 108 - 2 * gtk_icon_view_get_item_padding(view);
         gtk_icon_view_set_item_width(view, width);
+        /* One line, cut with an ellipsis. No height fixed from the font
+         * (gtk_cell_renderer_text_set_fixed_height_from_font): GTK 3 takes
+         * that measure on the first draw and, in that draw, skips centering,
+         * so the first tile's name came out against the left edge. */
         g_object_set(text, "wrap-width", width - 4, "ellipsize", PANGO_ELLIPSIZE_END, NULL);
-        gtk_cell_renderer_text_set_fixed_height_from_font(GTK_CELL_RENDERER_TEXT(text), 2);
     }
     gtk_cell_layout_pack_start(cells, text, TRUE);
     gtk_cell_layout_add_attribute(cells, text, "text", TEXT);
     g_signal_connect(view, "item-activated", G_CALLBACK(grid_activated), a);
-    if (kind == APPS_GRID)
-        g_signal_connect(view, "button-press-event", G_CALLBACK(grid_click), a);
-    else
+    g_signal_connect(view, "button-press-event", G_CALLBACK(grid_click), a);
+    g_signal_connect(view, "popup-menu", G_CALLBACK(grid_popup), a);
+    if (kind != APPS_GRID)
         g_signal_connect(view, "selection-changed", G_CALLBACK(favorite_selection_changed), a);
+    drag_items(a, GTK_WIDGET(view), FALSE);
     return GTK_WIDGET(view);
 }
 
@@ -465,10 +565,13 @@ new_list(Alba *a, gboolean shortcuts)
     gtk_tree_view_append_column(view, main);
 
     g_signal_connect(view, "row-activated", G_CALLBACK(activate), a);
+    g_signal_connect(view, "button-press-event", G_CALLBACK(list_click), a);
+    g_signal_connect(view, "popup-menu", G_CALLBACK(list_popup), a);
     if (shortcuts) {
         g_object_set_data(G_OBJECT(view), "alba-icon", icon);
         g_object_set_data(G_OBJECT(view), "alba-text", text);
         g_object_set_data(G_OBJECT(view), "alba-spacing", GINT_TO_POINTER(a->prefs.spacing));
+        drag_items(a, GTK_WIDGET(view), FALSE);
         return GTK_WIDGET(view);
     }
 
@@ -484,6 +587,7 @@ new_list(Alba *a, gboolean shortcuts)
     g_object_set_data(G_OBJECT(view), "alba-row-text", text);
     gtk_tree_view_set_fixed_height_mode(view, TRUE);
     g_signal_connect_after(view, "style-updated", G_CALLBACK(list_style), a);
+    drag_items(a, GTK_WIDGET(view), FALSE);
     return GTK_WIDGET(view);
 }
 

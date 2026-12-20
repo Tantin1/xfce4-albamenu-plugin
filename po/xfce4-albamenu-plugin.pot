@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xfce4-albamenu-plugin\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 13:22-0300\n"
+"POT-Creation-Date: 2026-12-18 14:28-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,66 +17,64 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/menu.c:30
+#: src/menu.c:45 src/actions.c:32
 msgid "Could not start the application"
 msgstr ""
 
-#: src/menu.c:44
+#: src/menu.c:55
 msgid "This launcher is missing or is no longer available."
 msgstr ""
 
-#: src/menu.c:358 src/settings.c:835 src/plugin.c:269 src/plugin.c:341
+#: src/menu.c:370 src/settings.c:836 src/plugin.c:269 src/plugin.c:341
 #: src/plugin.c:342
 msgid "Alba Menu"
 msgstr ""
 
-#: src/views.c:57 src/models.c:94
-msgid "Toggle favorite with right-click or Ctrl+D"
+#: src/views.c:67 src/models.c:94
+msgid "Right-click for options. Ctrl+D adds or removes the favorite."
 msgstr ""
 
-#: src/views.c:480
+#: src/views.c:577
 msgid "Favorite"
 msgstr ""
 
-#: src/home.c:76
+#: src/home.c:111 src/actions.c:187
 msgid "Move up"
 msgstr ""
 
-#: src/home.c:76
+#: src/home.c:111 src/actions.c:188
 msgid "Move down"
 msgstr ""
 
-#: src/home.c:76
+#: src/home.c:111 src/actions.c:185
 msgid "Remove from favorites"
 msgstr ""
 
-#: src/home.c:131
+#: src/home.c:177 src/home.c:180
 msgid "Favorites"
 msgstr ""
 
-#: src/home.c:131
+#: src/home.c:177
 msgid "Done"
 msgstr ""
 
-#: src/home.c:131
-msgid "Edit"
-msgstr ""
-
-#: src/home.c:142
-msgid "Select an app and press Ctrl+D to add a favorite."
+#: src/home.c:191
+msgid ""
+"Right-click an app and choose Add to favorites, or select it and press "
+"Ctrl+D."
 msgstr ""
 
 #. A previous draft with history disabled may have removed this row.
-#: src/home.c:159 src/pages.c:156 src/pages.c:368 src/settings.c:490
+#: src/home.c:211 src/pages.c:156 src/pages.c:368 src/settings.c:490
 #: src/settings.c:643 src/settings.c:696
 msgid "Recent"
 msgstr ""
 
-#: src/home.c:159
+#: src/home.c:211
 msgid "More apps"
 msgstr ""
 
-#: src/home.c:160
+#: src/home.c:212
 msgid "See all"
 msgstr ""
 
@@ -184,7 +182,7 @@ msgstr ""
 msgid "Run program…"
 msgstr ""
 
-#: src/components.c:33 src/settings.c:705
+#: src/components.c:33 src/settings.c:706
 msgid "Recent applications"
 msgstr ""
 
@@ -206,15 +204,39 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: src/models.c:95
-msgid "Toggle favorite with Ctrl+D"
+#: src/actions.c:47
+msgid "Could not add the launcher to the desktop"
+msgstr ""
+
+#: src/actions.c:74
+msgid "Could not edit the launcher"
+msgstr ""
+
+#: src/actions.c:189
+msgid "Arrange favorites…"
+msgstr ""
+
+#: src/actions.c:192
+msgid "Add to favorites"
+msgstr ""
+
+#: src/actions.c:200
+msgid "Add to desktop"
+msgstr ""
+
+#: src/actions.c:202
+msgid "Add to panel"
+msgstr ""
+
+#: src/actions.c:204
+msgid "Edit launcher…"
 msgstr ""
 
 #: src/settings.c:366
 msgid "Choose an icon"
 msgstr ""
 
-#: src/settings.c:367 src/settings.c:758 src/settings.c:836
+#: src/settings.c:367 src/settings.c:759 src/settings.c:837
 msgid "_Cancel"
 msgstr ""
 
@@ -544,104 +566,108 @@ msgid "Show recent applications in Home"
 msgstr ""
 
 #: src/settings.c:703
-msgid "History"
+msgid "Show section titles in Home"
 msgstr ""
 
 #: src/settings.c:704
+msgid "History"
+msgstr ""
+
+#: src/settings.c:705
 msgid "_Remember applications launched from Alba"
 msgstr ""
 
-#: src/settings.c:706
+#: src/settings.c:707
 msgid ""
 "Only application IDs are stored. Saving a smaller limit removes the oldest "
 "entries. Turning history off clears it when you save."
 msgstr ""
 
-#: src/settings.c:707
+#: src/settings.c:708
 msgid "_Clear history now"
 msgstr ""
 
-#: src/settings.c:742
+#: src/settings.c:743
 msgid "Could not export preferences"
 msgstr ""
 
-#: src/settings.c:742
+#: src/settings.c:743
 msgid "Could not import preferences"
 msgstr ""
 
-#: src/settings.c:744
+#: src/settings.c:745
 msgid "Invalid or incompatible Alba profile."
 msgstr ""
 
-#: src/settings.c:756
+#: src/settings.c:757
 msgid "Export preferences"
 msgstr ""
 
-#: src/settings.c:756
+#: src/settings.c:757
 msgid "Import preferences"
 msgstr ""
 
-#: src/settings.c:758
+#: src/settings.c:759
 msgid "_Export"
 msgstr ""
 
-#: src/settings.c:758
+#: src/settings.c:759
 msgid "_Import"
 msgstr ""
 
-#: src/settings.c:779
+#: src/settings.c:780
 msgid "Preferences files"
 msgstr ""
 
-#: src/settings.c:780
+#: src/settings.c:781
 msgid ""
 "Export the current settings to an INI file. Favorites, launch history and "
 "custom image files are not included."
 msgstr ""
 
-#: src/settings.c:783
+#: src/settings.c:784
 msgid "_Import…"
 msgstr ""
 
-#: src/settings.c:784
+#: src/settings.c:785
 msgid "_Export…"
 msgstr ""
 
-#: src/settings.c:790
+#: src/settings.c:791
 msgid "Defaults"
 msgstr ""
 
-#: src/settings.c:791
+#: src/settings.c:792
 msgid "_Reset all preferences"
 msgstr ""
 
-#: src/settings.c:795
+#: src/settings.c:796
 msgid ""
 "Review imported or reset settings before saving. Check the history limit in "
 "Behavior. Cancel discards these changes."
 msgstr ""
 
-#: src/settings.c:837
+#: src/settings.c:838
 msgid "_Save"
 msgstr ""
 
-#: src/settings.c:853
+#: src/settings.c:854
 msgid "Panel button"
 msgstr ""
 
-#: src/settings.c:854
+#: src/settings.c:855
 msgid "Appearance"
 msgstr ""
 
-#: src/settings.c:855
+#: src/settings.c:856
 msgid "Behavior"
 msgstr ""
 
-#: src/settings.c:856
+#: src/settings.c:857
 msgid "Component layout"
 msgstr ""
 
-#: src/settings.c:857
+#: src/settings.c:858
 msgid "Advanced"
 msgstr ""
 

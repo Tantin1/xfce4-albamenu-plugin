@@ -39,6 +39,7 @@ const Option alba_options[N_OPTIONS] = {
     [FAVORITES_LIST] = FLAG_SINCE(4, "favorites-list", favorites_list, FALSE),
     [HOME_RECENT]    = FLAG_SINCE(4, "home-recent", home_recent, TRUE),
     [SWITCH_BOTTOM]  = FLAG_SINCE(4, "switch-bottom", switch_bottom, FALSE),
+    [HOME_TITLES]    = FLAG_SINCE(5, "home-titles", home_titles, TRUE),
     [FIRST_PART + PART_AVATAR]      = FLAG("show-avatar", visible[PART_AVATAR], TRUE),
     [FIRST_PART + PART_USER]        = FLAG("show-name", visible[PART_USER], TRUE),
     [FIRST_PART + PART_FOLDER]      = FLAG("show-folder", visible[PART_FOLDER], TRUE),

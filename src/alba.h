@@ -29,6 +29,12 @@ typedef struct {
     GtkWidget *button, *dialog, *window, *search, *user, *column;
     GtkWidget *views[2];   /* Recent applications and files in a bar or the column */
     GtkListStore *files;   /* recent files shown, until the next visit or close */
+    GtkWidget *popover;    /* the open context menu */
+    gboolean dropped_out;  /* the current drag gave its launcher to another program */
+    gboolean dragging;     /* a drag started in the menu is under way */
+    GtkWidget *column_last; /* weak: last focused item of the column */
+    GtkWidget *column_from; /* weak: where the column was entered from */
+    guint drop_id;         /* rebuild of Home after a favorite was dropped */
     GtkWidget *nav, *sidebar, *pages, *home, *home_scroll, *hint;
     GIcon *fallback;
     GHashTable *resolved_icons; /* requested GIcon -> resolved GIcon */

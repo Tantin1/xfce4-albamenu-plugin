@@ -2,6 +2,25 @@
 /* Small building blocks of the menu window: labels, icons, flat buttons. */
 #include "menu-private.h"
 
+gboolean
+alba_debugging(void)
+{
+    static gint on = -1;
+    if (on < 0)
+        on = g_strcmp0(g_getenv("ALBA_DEBUG"), "1") == 0;
+    return on;
+}
+
+gdouble
+alba_debug_time(void)
+{
+    static gint64 start;
+    gint64 now = g_get_monotonic_time();
+    if (!start)
+        start = now;
+    return (now - start) / 1e6;
+}
+
 /* GTK 3 measures any widget with text again when only its color changes,
  * and the menu toggles :backdrop twice on every opening, once when shown
  * and once when focused. Each label then resizes its whole branch of the

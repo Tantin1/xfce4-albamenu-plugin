@@ -84,12 +84,18 @@ Las pruebas incluidas usan un panel aislado. El proyecto no ejecuta ningún coma
 | --- | --- |
 | Buscar por nombre, ejecutable, palabras clave o descripción | Escribí al abrir el menú |
 | Seleccionar un resultado desde el buscador | ↑ o ↓ |
+| Pasar a la columna derecha o a las categorías | → o ← (desde el buscador, solo con el cursor al final del texto; en una cuadrícula, desde el primer o el último mosaico de la fila) |
+| Recorrer la columna derecha | ↑ o ↓ (no sale de la columna) |
+| Recorrer las zonas: buscador, categorías, aplicaciones, columna, botón Inicio/Todas y botones de las barras | Tab y Mayús+Tab |
 | Abrir la selección | Intro o un clic en la fila |
-| Agregar o quitar una favorita | Estrella de la lista, clic derecho en la cuadrícula de aplicaciones o Ctrl+D sobre la selección |
-| Ordenar o quitar favoritas | Inicio → Editar |
+| Menú contextual de una aplicación | Clic derecho, tecla Menú o Mayús+F10 sobre la selección (también desde el buscador) |
+| Agregar o quitar una favorita | Menú contextual, estrella de la lista o Ctrl+D sobre la selección |
+| Ordenar favoritas | Arrastrarlas en Inicio, o menú contextual → Subir, Bajar u Ordenar favoritas… |
+| Llevar una aplicación al escritorio, al panel o a una carpeta | Arrastrarla fuera del menú |
+| Salir del modo de ordenar | Hecho o Esc |
 | Volver al buscador | Ctrl+F o Ctrl+L |
 | Ir a Inicio, Todas o Recientes | Ctrl+1, Ctrl+2 o Ctrl+3 |
-| Limpiar la búsqueda y después cerrar | Esc |
+| Cerrar el menú contextual, salir del modo de ordenar, limpiar la búsqueda y después cerrar | Esc |
 | Personalizar el lanzador | Preferencias de Alba o Propiedades del complemento en el panel |
 
 Alba toma los programas que Garcon considera visibles en Xfce. Reúne los submenús dentro de la categoría superior y elimina duplicados en la vista general. La búsqueda admite varias palabras en cualquier orden e ignora mayúsculas y tildes. El texto escrito se usa para buscar. Para iniciar aplicaciones se usa la entrada de escritorio mediante GIO.
@@ -112,7 +118,41 @@ La primera vez se muestran las favoritas predeterminadas disponibles en el siste
 - El buscador admite posición superior o inferior. Al abrir, escribí directamente. En la cuadrícula, ↓ selecciona el primer elemento y ↑ el último. Después usá las flechas e Intro. Escribir vuelve al buscador.
 - Las categorías pueden quedar a la izquierda, a la derecha u ocultas. En este último caso, un botón alterna entre Inicio y Todas. Va junto al buscador o, si lo elegís en **Distribución de componentes**, al pie de la lista, como en los menús clásicos: muestra «Todas las aplicaciones ›» en Inicio y «‹ Volver» en cualquier otra página. Los atajos de sección siguen disponibles.
 - El tamaño inicial es 680 × 570 píxeles lógicos, limitado por el monitor. Por debajo de 545 px de ancho, la barra lateral se compacta si los iconos están activados. Si desactivás los iconos, queda el texto. La separación regula la distancia de las cuadrículas, los accesos de Inicio y el relleno vertical de las filas. En las listas, todas las filas miden lo mismo: con las descripciones activas, una aplicación sin descripción ocupa el mismo alto que las demás.
-- **Comportamiento** permite abrir Inicio, Todas o Recientes, mostrar las favoritas de Inicio en cuadrícula o en lista, ocultar las recientes de Inicio y elegir orden manual o alfabético para las favoritas. Se ordena por el nombre completo traducido, aunque el título del mosaico sea más corto. El orden manual queda guardado. Para mover las favoritas volvé al modo manual y usá **Inicio → Editar**.
+- **Comportamiento** permite abrir Inicio, Todas o Recientes, mostrar las favoritas de Inicio en cuadrícula o en lista, ocultar las recientes de Inicio y elegir orden manual o alfabético para las favoritas. Se ordena por el nombre completo traducido, aunque el título del mosaico sea más corto. El orden manual queda guardado. Para mover las favoritas volvé al modo manual y usá el menú contextual. **Mostrar títulos de sección en Inicio** se puede desactivar: Inicio queda con las favoritas, una línea y las recientes, sin títulos ni «Ver todo».
+
+### Teclado entre zonas
+
+La ventana se recorre por zonas: el buscador, las categorías, la página de aplicaciones o archivos, la columna derecha, el botón Inicio/Todas y los botones de las barras. **Tab** y **Mayús+Tab** pasan de una zona a la siguiente en ese orden; en las barras, cada botón es una parada. **←** y **→** van a la zona que está al lado en la pantalla, así que respetan las categorías a la izquierda o a la derecha. La columna recuerda el último acceso usado, y al volver de ella con la flecha se regresa a la fila o al mosaico de donde se salió. Escribir en cualquier zona sigue llevando al buscador.
+
+### Menú contextual
+
+El clic derecho sobre cualquier aplicación (en listas, cuadrículas, favoritas y recientes de Inicio, en los dos perfiles) abre un menú dentro de la ventana de Alba. Con el teclado, la tecla Menú o Mayús+F10 lo abren para la aplicación seleccionada, incluso con el foco en el buscador.
+
+- **Agregar a favoritas** o **Quitar de favoritas**.
+- Para una favorita en orden manual: **Subir**, **Bajar** y **Ordenar favoritas…**, que abre la lista de Inicio con botones para mover y quitar. **Hecho** o Esc la cierran.
+- **Agregar al escritorio** copia el lanzador a la carpeta del escritorio (XDG), lo marca como ejecutable y, si el sistema de archivos guarda metadatos (GVfs), como confiable, para que xfdesktop no pregunte antes de abrirlo. Si ya existe uno con ese nombre, avisa y no lo reemplaza.
+- **Agregar al panel** ejecuta `xfce4-panel --add=launcher` con el lanzador. Si hay varios paneles, Xfce pregunta en cuál.
+- **Editar lanzador…** abre `exo-desktop-item-edit`. Los lanzadores del sistema no se pueden modificar: Alba crea una copia en `~/.local/share/applications` con el mismo nombre, que reemplaza al original en el menú, y abre la copia. Para volver al original, borrá esa copia.
+
+Antes de esta versión, el clic derecho en la cuadrícula agregaba o quitaba la favorita directamente. Ese atajo sigue en Ctrl+D.
+
+### Arrastrar
+
+- **En Inicio**, con orden manual, las favoritas se reordenan arrastrándolas sobre otra: en lista, la línea indica si queda antes o después; en cuadrícula, el lado del mosaico; en Personalización avanzada, el botón de destino se resalta y la favorita toma su lugar. Soltar en el espacio libre la deja última. Con orden alfabético no se reordena.
+- **Cualquier aplicación** (de Todas, las categorías, la búsqueda, Recientes o Inicio) se puede arrastrar fuera del menú: al panel para crear un lanzador, al escritorio o a una carpeta del gestor de archivos. Alba ofrece siempre **copiar** el archivo `.desktop`, nunca moverlo, así que el lanzador original no se toca. Al soltar fuera, el menú se cierra.
+- Un arrastre que vuelve al menú sin soltarse en otro programa lo deja abierto. En X11, Alba vuelve a tomar el control del ratón y el teclado que el panel le había dado, para que un clic fuera lo siga cerrando.
+- En Wayland, mientras dura el arrastre, Alba oculta la superficie transparente con la que detecta el clic fuera (si no, la suelta caería sobre ella y no en el escritorio o el panel) y no deja que la pérdida de foco que provoca el arrastre cierre el menú.
+- Mientras se arrastra se ve solo el icono de la aplicación.
+
+### Diagnóstico
+
+Con la variable `ALBA_DEBUG=1` en el entorno del panel, Alba anota en la salida de error, con los segundos transcurridos, los arrastres (qué se arrastra, qué pidió el destino y cómo terminó), los cambios de foco de la ventana, y cada apertura. Para verlos en una terminal:
+
+```sh
+xfce4-panel -q; ALBA_DEBUG=1 xfce4-panel &
+```
+
+Las líneas empiezan con `alba`. Para guardarlas en un archivo mientras usás el equipo, `xfce4-panel -q; env ALBA_DEBUG=1 xfce4-panel > ~/alba-debug.log 2>&1 & disown`. Para volver a la normalidad, `xfce4-panel -r`.
 - **Distribución de componentes** reúne el buscador, la identificación del usuario y las acciones de sesión. El esquema refleja los cambios al editar. Las posiciones y el orden se conservan al cambiar de distribución en Apariencia.
 - **Avanzado** exporta el formulario actual a un INI local, importa un perfil completo de Alba o restablece los valores iniciales. El archivo incluye el texto y el nombre o ruta del icono, además de las preferencias del historial. Excluye las imágenes, la lista de favoritas y los lanzamientos. Las rutas locales deben existir en el otro equipo. Revisá el límite y la activación del historial antes de guardar.
 - **Guardar** aplica los ajustes a la instancia sin reiniciar el panel. **Cancelar** descarta también una importación o un restablecimiento. El botón tiene vista previa en vivo. El borrado inmediato del historial es irreversible.
@@ -132,7 +172,7 @@ Los accesos **Documentos**, **Imágenes**, **Música**, **Videos** y **Descargas
 
 Por ejemplo, para dejar el nombre arriba y los accesos junto a un buscador inferior, elegí **Superior central** para el nombre, **Superior izquierda** para el avatar y distribuí los botones entre **Izquierda del buscador** y **Derecha del buscador**. La barra inferior desaparece al quedar vacía.
 
-Los perfiles INI nuevos usan `version=4` e incluyen las posiciones y el orden. La versión 3 agrega los accesos de la columna y la 4, los recientes, la posición del botón Inicio/Todas y las opciones de Inicio. Un perfil anterior se importa con esas opciones en su valor inicial. Alba lee los perfiles de la versión 1 del parche 0003 con la disposición tradicional, conserva su posición del buscador y sus opciones de visibilidad. Un perfil incompatible o con una distribución inválida se rechaza sin modificar el formulario. Los componentes que no figuran en la distribución guardada o importada, como los que se agreguen en versiones posteriores, toman su lugar tradicional junto a sus vecinos; lo mismo vale para sus opciones al importar perfiles de una versión anterior a la que los introdujo. Antes de volver al parche 0003 conviene conservar una copia del perfil antiguo, ya que esa versión solo reconoce el formato 1.
+Los perfiles INI nuevos usan `version=5` e incluyen las posiciones y el orden. La versión 3 agrega los accesos de la columna; la 4, los recientes, la posición del botón Inicio/Todas y las opciones de Inicio; la 5, los títulos de Inicio. Un perfil anterior se importa con esas opciones en su valor inicial. Alba lee los perfiles de la versión 1 del parche 0003 con la disposición tradicional, conserva su posición del buscador y sus opciones de visibilidad. Un perfil incompatible o con una distribución inválida se rechaza sin modificar el formulario. Los componentes que no figuran en la distribución guardada o importada, como los que se agreguen en versiones posteriores, toman su lugar tradicional junto a sus vecinos; lo mismo vale para sus opciones al importar perfiles de una versión anterior a la que los introdujo. Antes de volver al parche 0003 conviene conservar una copia del perfil antiguo, ya que esa versión solo reconoce el formato 1.
 
 Los archivos INI incluyen la opción `render-profile` desde la versión 2. Al importar un INI v1 o v2 sin esa clave, o al detectar una instancia anterior con preferencias o listas guardadas, Alba elige **Personalización avanzada** para conservar los estilos de favoritas con `.tile`. Una instancia antigua sin datos guardados recibe el mismo valor que una nueva.
 
@@ -163,7 +203,7 @@ Cada instancia guarda sus ajustes en el canal del panel, normalmente `xfce4-pane
 | show-folder, show-settings, show-lock, show-session | Booleanos para los cuatro accesos rápidos y de sesión |
 | show-preferences | Booleano para el botón de preferencias de Alba |
 | show-documents, show-pictures, show-music, show-videos, show-downloads, show-computer, show-run, show-recent-apps, show-recent-files | Booleanos para los accesos agregados con la columna; falsos al principio |
-| favorites-list, home-recent | Booleanos para las favoritas de Inicio en lista (falso) y la sección de recientes de Inicio (verdadero) |
+| favorites-list, home-recent, home-titles | Booleanos para las favoritas de Inicio en lista (falso), la sección de recientes de Inicio (verdadero) y sus títulos (verdadero) |
 | switch-bottom | Booleano para el botón Inicio/Todas al pie de la lista (falso: junto al buscador) |
 | components | Cadena de pares `componente=posición` separados por comas. El orden de los pares define el orden dentro de cada grupo. |
 | compact, descriptions, remember | Booleanos |

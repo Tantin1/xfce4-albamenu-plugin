@@ -91,8 +91,7 @@ alba_model_for(Alba *a, GPtrArray *apps, gboolean grid)
         AlbaApp *app = apps->pdata[i];
         g_autofree gchar *markup = grid ? alba_grid_caption(a, app) : alba_list_markup(a, app);
         g_autofree gchar *tip = g_markup_printf_escaped("%s\n%s", app->name,
-                                                         grid ? _("Toggle favorite with right-click or Ctrl+D")
-                                                              : _("Toggle favorite with Ctrl+D"));
+                                                         _("Right-click for options. Ctrl+D adds or removes the favorite."));
         gtk_list_store_insert_with_values(store, NULL, -1,
             APP, app, ICON, alba_display_icon(a, app), TEXT, markup, STAR, grid ? NULL : star_name(a, app), TIP, tip, -1);
     }
