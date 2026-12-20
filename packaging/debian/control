@@ -12,6 +12,9 @@ Build-Depends: debhelper-compat (= 13),
                libgarcon-1-dev,
                libxfconf-0-dev,
                libxfce4panel-2.0-dev (>= 4.20),
+# libxfce4panel-2.0.pc lists libxfce4ui-2 in Requires.private, and
+# libxfce4panel-2.0-dev does not depend on its -dev package.
+               libxfce4ui-2-dev,
                libxfce4util-dev,
                libexo-2-dev,
                libgtk-layer-shell-dev
