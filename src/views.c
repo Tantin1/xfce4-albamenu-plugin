@@ -597,8 +597,8 @@ fill_flow(Alba *a, GtkWidget *grid, GPtrArray *apps, GridKind kind)
     /* The advanced profile has one results grid. Rebind its buttons in
      * display order and hide the surplus instead of destroying it, so going
      * from a category to All and back neither creates nor destroys hundreds
-     * of buttons. The pool never outgrows the largest page, All, and closing
-     * the menu still drops it unless All is the first page. */
+     * of buttons. The pool never outgrows the largest page, All, and lives
+     * until the catalog or the menu is rebuilt. See hidden() in menu.c. */
     guint i = 0;
     if (kind == APPS_GRID && a->flow_apps) {
         GPtrArray *shown = a->flow_apps;

@@ -193,12 +193,11 @@ hidden(GtkWidget *window, Alba *a)
 {
     close_app_menu(a);
     g_clear_pointer(&a->backdrop, gtk_widget_destroy);
-    /* Remapping thousands of hidden buttons would penalize every opening
-     * of Home. Only keep them across closes if reopening this very page. */
-    if (a->flow_apps && (a->prefs.start != ALL || a->flow_apps != a->catalog->apps)) {
-        a->flow_apps = NULL;
-        destroy_children(a->grid);
-    }
+    /* Keep the buttons of the advanced grid for the next visit, but hide
+     * the grid: inside a stack page that is not shown, GTK still restyles
+     * visible widgets on every opening of Home. list_header() shows it. */
+    if (a->flow_apps)
+        gtk_widget_hide(a->grid_scroll);
     a->syncing = TRUE;
     gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(a->button), FALSE);
     gtk_entry_set_text(GTK_ENTRY(a->search), "");
